@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rhythm Dictation</title>
 <meta name="claude:search" content="An ear training site with a rhythm dictation page and a melodic dictation page. Listen to four measures, then drag rhythm figures onto a line or click notes onto a staff, and compare with the solution. Three levels.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap">
 <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -39,12 +40,14 @@
 
   <div class="bar">
     <button id="new" data-i18n="newExercise"></button>
-    <button id="play" class="primary" data-i18n="playAll"></button>
+    <button id="play" class="hero"><i aria-hidden="true">▶</i><span data-i18n="listenAll"></span></button>
     <button id="mine" data-i18n="playMine"></button>
     <button id="stop" data-i18n="stop"></button>
     <label class="switch"><input id="previous" type="checkbox"><span></span><b data-i18n="previous"></b></label>
     <label class="switch"><input id="pulses" type="checkbox" checked><span></span><b data-i18n="pulses"></b></label>
   </div>
+
+  <p class="legend"><span data-i18n="legendRight"></span><span data-i18n="legendWrong"></span></p>
 
   <div id="staff"></div>
 
@@ -83,7 +86,7 @@
     <button id="m-new" data-i18n="newExercise"></button>
     <button id="m-tonic" data-i18n="tonic"></button>
     <button id="m-scale" data-i18n="scale"></button>
-    <button id="m-play" class="primary" data-i18n="playAll"></button>
+    <button id="m-play" class="hero"><i aria-hidden="true">▶</i><span data-i18n="listenAll"></span></button>
     <button id="m-mine" data-i18n="playMine"></button>
     <button id="m-stop" data-i18n="stop"></button>
     <details id="m-menu" class="menu">
@@ -117,6 +120,8 @@
       <button data-acc="0">♮</button>
     </span>
   </div>
+
+  <p class="legend"><span data-i18n="legendRight"></span><span data-i18n="legendWrong"></span></p>
 
   <div id="m-staff"></div>
 

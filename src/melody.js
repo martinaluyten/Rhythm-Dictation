@@ -157,7 +157,7 @@ const isBarRight = (b) => !wrongNotes(b).includes(true);
 const HEIGHT = 215;
 const BOTTOM = 160;
 const GAP = 7;
-const INK = "#1d2433";
+const INK = "#1f2f6b";
 const y = (step) => BOTTOM - (step - 30) * GAP;
 const line = (x1, y1, x2, y2, w = 1.4, color = INK) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}"/>`;
 

@@ -134,7 +134,7 @@ function drawFigure(figure, width) {
     else { if (group.length > 1) beamed.push(group); group = []; }
   }
   const inBeam = new Set(beamed.flat());
-  const line = (x1, y1, x2, y2, w = 1.6) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1d2433" stroke-width="${w}"/>`;
+  const line = (x1, y1, x2, y2, w = 1.6) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f2f6b" stroke-width="${w}"/>`;
   let out = "";
 
   for (const note of notes) {
@@ -143,20 +143,20 @@ function drawFigure(figure, width) {
     if (rest) {
       if (figure.name === "Pause") {
         const middle = width / 2;
-        out += line(middle - 11, 30, middle + 11, 30) + `<rect x="${middle - 7}" y="30" width="14" height="7" fill="#1d2433"/>`;
-      } else if (d === 24) out += line(x - 5, 38, x + 17, 38) + `<rect x="${x - 1}" y="31" width="14" height="7" fill="#1d2433"/>`;
-      else if (d >= 12) out += `<path d="M${x - 3} 18 l8 9 l-5 6 l6 8 q-9 -3 -6 6" fill="none" stroke="#1d2433" stroke-width="2.6"/>`;
+        out += line(middle - 11, 30, middle + 11, 30) + `<rect x="${middle - 7}" y="30" width="14" height="7" fill="#1f2f6b"/>`;
+      } else if (d === 24) out += line(x - 5, 38, x + 17, 38) + `<rect x="${x - 1}" y="31" width="14" height="7" fill="#1f2f6b"/>`;
+      else if (d >= 12) out += `<path d="M${x - 3} 18 l8 9 l-5 6 l6 8 q-9 -3 -6 6" fill="none" stroke="#1f2f6b" stroke-width="2.6"/>`;
       else {
-        out += line(x + 6, 26, x, 44) + `<circle cx="${x - 1}" cy="28" r="3"/><path d="M${x - 1} 30 q4 2 7 -4" fill="none" stroke="#1d2433"/>`;
-        if (d <= 3) out += `<circle cx="${x - 3}" cy="35" r="3"/><path d="M${x - 3} 37 q4 2 7 -4" fill="none" stroke="#1d2433"/>`;
+        out += line(x + 6, 26, x, 44) + `<circle cx="${x - 1}" cy="28" r="3"/><path d="M${x - 1} 30 q4 2 7 -4" fill="none" stroke="#1f2f6b"/>`;
+        if (d <= 3) out += `<circle cx="${x - 3}" cy="35" r="3"/><path d="M${x - 3} 37 q4 2 7 -4" fill="none" stroke="#1f2f6b"/>`;
       }
     } else {
       const hollow = d >= 24;
-      out += `<ellipse cx="${x}" cy="44" rx="6" ry="4.5" transform="rotate(-20 ${x} 44)" fill="${hollow ? "none" : "#1d2433"}" stroke="#1d2433" stroke-width="${hollow ? 2 : 1}"/>`;
+      out += `<ellipse cx="${x}" cy="44" rx="6" ry="4.5" transform="rotate(-20 ${x} 44)" fill="${hollow ? "none" : "#1f2f6b"}" stroke="#1f2f6b" stroke-width="${hollow ? 2 : 1}"/>`;
       if (d < 48) out += line(x + 5.4, 43, x + 5.4, 10);
       if (d < 8 && !inBeam.has(note)) {
-        out += `<path d="M${x + 5.4} 10 q10 8 5 19" fill="none" stroke="#1d2433" stroke-width="2.2"/>`;
-        if (d <= 3) out += `<path d="M${x + 5.4} 17 q10 8 5 17" fill="none" stroke="#1d2433" stroke-width="2.2"/>`;
+        out += `<path d="M${x + 5.4} 10 q10 8 5 19" fill="none" stroke="#1f2f6b" stroke-width="2.2"/>`;
+        if (d <= 3) out += `<path d="M${x + 5.4} 17 q10 8 5 17" fill="none" stroke="#1f2f6b" stroke-width="2.2"/>`;
       }
     }
     if (dotted) out += `<circle cx="${x + 11}" cy="${rest ? 32 : 42}" r="2.2"/>`;
@@ -179,6 +179,9 @@ function drawFigure(figure, width) {
 }
 
 // ===== STAFF AND PALETTE =====
+// Each kind of figure has its own colour
+const kind = (f) => (f.notes.every((n) => n < 0) ? "silences" : f.notes.length === 1 ? "notes" : "figures");
+
 function drawStaff() {
   const { ticks, beats, sub } = meter();
   $("staff").classList.toggle("long", ticks > 48);
@@ -197,7 +200,7 @@ function drawStaff() {
 
   const addFigure = (parent, item) => {
     const el = document.createElement("div");
-    el.className = "placed";
+    el.className = "placed " + kind(item.figure);
     el.title = figureName(item.figure.name);
     el.style.left = percent(item.start);
     el.style.width = percent(length(item.figure));
@@ -265,13 +268,13 @@ function drawPalette() {
     figures.forEach((figure) => {
       const tile = document.createElement("div");
       const width = figure.name === "Pause" ? 48 : Math.max(48, length(figure) * 4, figure.notes.length * 13);
-      tile.className = "tile";
+      tile.className = "tile " + title;
       tile.style.width = Math.max(width + 14, 76) + "px";
       tile.innerHTML = drawFigure(figure, matchMedia("(max-width: 640px)").matches ? Math.min(width, 64) : width) + figureName(figure.name);
       tile.onpointerdown = (e) => drag(e, figure);
       group.append(tile);
     });
-    $("palette").insertAdjacentHTML("beforeend", `<h2>${t(title)}</h2>`);
+    $("palette").insertAdjacentHTML("beforeend", `<h2 class="${title}">${t(title)}</h2>`);
     $("palette").append(group);
   });
 }
