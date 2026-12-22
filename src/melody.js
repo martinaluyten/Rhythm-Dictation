@@ -291,13 +291,16 @@ function makeScore(b, parent, className, steps, colors, signs) {
   const box = document.createElement("div");
   box.className = "score " + className;
   parent.append(box);
-  const width = box.clientWidth || 500;
+  const visible = box.clientWidth || 500;
   const signature = drawSignature(b, b % 2 === 0 || meter().ticks > 48 || matchMedia("(max-width: 640px)").matches);
+  const slots = meter().ticks / Math.min(...target[b].map((n) => n.d));
+  const needed = matchMedia("(max-width: 640px)").matches ? signature.width + 16 + slots * 26 : 0;
+  const width = Math.max(visible, needed);
   const room = width - signature.width - 16;
   const xs = target[b].map((n) => signature.width + 6 + (n.start / meter().ticks) * room);
 
-  box.dataset.from = (signature.width + 6) / width;
-  box.dataset.span = room / width;
+  box.dataset.from = (signature.width + 6) / visible;
+  box.dataset.span = room / visible;
 
   let staff = "";
   for (let s = 30; s <= 38; s += 2) staff += line(0, y(s), width, y(s), 1.2);
@@ -305,7 +308,7 @@ function makeScore(b, parent, className, steps, colors, signs) {
   const guides = target[b].map((n, i) => (n.rest ? "" : line(xs[i], 46, xs[i], HEIGHT - 26, 1, "#e4ddcf"))).join("");
 
   const draw = () => {
-    box.innerHTML = `<svg viewBox="0 0 ${width} ${HEIGHT}" height="${HEIGHT}">${guides}${staff}${signature.out}${drawRhythmRow(target[b], xs)}${drawNotes(target[b], xs, steps, colors, signs)}<g></g><text x="${width - 6}" y="${HEIGHT - 6}" font-size="12" fill="#6d685c" text-anchor="end"></text></svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${width} ${HEIGHT}" height="${HEIGHT}" style="width:${width}px">${guides}${staff}${signature.out}${drawRhythmRow(target[b], xs)}${drawNotes(target[b], xs, steps, colors, signs)}<g></g><text x="${width - 6}" y="${HEIGHT - 6}" font-size="12" fill="#6d685c" text-anchor="end"></text></svg>`;
   };
   draw();
   return { box, xs };
@@ -314,7 +317,7 @@ function makeScore(b, parent, className, steps, colors, signs) {
 function makeEditable(b, { box, xs }) {
   const locate = (e) => {
     const rect = box.getBoundingClientRect();
-    const px = ((e.clientX - rect.left) / rect.width) * box.clientWidth;
+    const px = e.clientX - rect.left + box.scrollLeft;
     const py = e.clientY - rect.top;
     const open = target[b].map((n, i) => i).filter((i) => !target[b][i].rest && !isGiven(b, i));
     if (!open.length) return null;
@@ -347,6 +350,7 @@ function makeEditable(b, { box, xs }) {
 }
 
 function draw() {
+  const scrolled = [...$("staff").querySelectorAll(".mine")].map((box) => box.scrollLeft);
   $("staff").innerHTML = "";
   $("staff").classList.toggle("long", meter().ticks > 48);
   const count = showFirst.filter(Boolean).length;
@@ -387,6 +391,7 @@ function draw() {
       makeScore(b, slot, "solution", target[b].map((n) => (n.rest ? null : n.step)), target[b].map(() => INK), written(target[b]));
     }
   }
+  $("staff").querySelectorAll(".mine").forEach((box, b) => (box.scrollLeft = scrolled[b] ?? 0));
 }
 
 // ===== PLAYBACK =====

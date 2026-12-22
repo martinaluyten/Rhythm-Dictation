@@ -137,6 +137,7 @@ export function playBars({ accents = [0], ticks, beats = [], pulse = 12, bars, c
       const { from = 0, span = 1 } = box.dataset;
       head.style.left = (Number(from) + ((position % ticks) / ticks) * Number(span)) * 100 + "%";
       box.append(head);
+      if (box.scrollWidth > box.clientWidth) box.scrollLeft = head.offsetLeft - box.clientWidth / 2;
     }
     frame = requestAnimationFrame(follow);
   };

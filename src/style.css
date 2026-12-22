@@ -87,3 +87,16 @@ nav a.active { color: #1d2433; border-bottom: 4px solid #c4752b; }
 .languages button { font-size: 13px; padding: 4px 10px; }
 .switch b { font-weight: inherit; }
 .tools { margin: 0; }
+
+/* ===== PHONE ===== */
+@media (max-width: 640px) {
+  #m-staff { grid-template-columns: minmax(0, 1fr); }
+  #m-staff.long { grid-template-columns: minmax(0, 1fr); }
+  #m-staff > div { min-width: 0; }
+  .score { overflow-x: auto; overflow-y: hidden; }
+  #palette { position: sticky; bottom: 0; z-index: 8; display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: #f6f3ec; border-top: 2px solid #1d2433; }
+  #palette h2 { display: none; }
+  #palette .group { flex-wrap: nowrap; gap: 6px; margin: 0; }
+  #palette .tile { flex: none; width: 76px !important; font-size: 10px; }
+  #palette .tile svg { height: 44px; }
+}

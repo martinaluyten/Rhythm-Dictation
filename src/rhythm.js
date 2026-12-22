@@ -250,7 +250,7 @@ function drawPalette() {
       const width = figure.name === "Pause" ? 48 : Math.max(48, length(figure) * 4);
       tile.className = "tile";
       tile.style.width = Math.max(width + 14, 76) + "px";
-      tile.innerHTML = drawFigure(figure, width) + figureName(figure.name);
+      tile.innerHTML = drawFigure(figure, matchMedia("(max-width: 640px)").matches ? Math.min(width, 64) : width) + figureName(figure.name);
       tile.onpointerdown = (e) => drag(e, figure);
       group.append(tile);
     });
@@ -285,14 +285,24 @@ function drag(event, figure, origin) {
   const grab = origin ? event.clientX - box.left : 10;
   const ghost = source.cloneNode(true);
   let moved = false;
+  let swiping = false;
+  const palette = $("palette");
+  const scrolled = palette.scrollLeft;
 
   const move = (e) => {
     if (!moved && Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY) < 6) return;
     if (!moved) {
+      // A sideways swipe on the palette scrolls it instead of dragging a figure
+      const sideways = Math.abs(e.clientX - event.clientX) > Math.abs(e.clientY - event.clientY) * 1.5;
+      swiping = !origin && e.pointerType === "touch" && sideways && palette.scrollWidth > palette.clientWidth;
       moved = true;
       ghost.classList.add("ghost");
       ghost.style.width = box.width + "px";
-      document.body.append(ghost);
+      if (!swiping) document.body.append(ghost);
+    }
+    if (swiping) {
+      palette.scrollLeft = scrolled - (e.clientX - event.clientX);
+      return;
     }
     ghost.style.left = e.clientX - grab + "px";
     ghost.style.top = e.clientY - 30 + "px";
@@ -303,7 +313,7 @@ function drag(event, figure, origin) {
     removeEventListener("pointerup", end);
     removeEventListener("pointercancel", end);
     ghost.remove();
-    if (e.type === "pointercancel") return;
+    if (swiping || e.type === "pointercancel") return;
 
     const measure = document.elementFromPoint(e.clientX, e.clientY)?.closest(".measure");
     if (origin) answer[origin.bar] = answer[origin.bar].filter((i) => i !== origin.item);
