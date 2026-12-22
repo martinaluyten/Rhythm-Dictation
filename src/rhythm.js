@@ -33,6 +33,15 @@ const FIGURES = [
   fig("simple", 3, "Silence + 3 doubles", [-3, 3, 3, 3]),
   fig("simple", 3, "Double", [3], true),
 
+  fig("simple", 4, "Triolet de noires", [8, 8, 8]),
+  fig("simple", 4, "Triolet de doubles", [2, 2, 2]),
+  fig("simple", 4, "Sextolet", [2, 2, 2, 2, 2, 2]),
+  fig("simple", 4, "Triolet noire-croche", [8, 4]),
+  fig("simple", 4, "Triolet avec silence", [4, -4, 4]),
+  fig("simple", 4, "Doubles et silence", [3, -3, 3, 3]),
+  fig("simple", 4, "Contretemps en doubles", [-3, 3, -3, 3]),
+  fig("simple", 4, "Syncope enchaînée", [6, 12, 12, 6]),
+
   fig("compound", 1, "Blanche pointée", [36]),
   fig("compound", 1, "Noire pointée", [18]),
   fig("compound", 1, "3 croches", [6, 6, 6]),
@@ -52,6 +61,10 @@ const FIGURES = [
   fig("compound", 3, "Croche + 4 doubles", [6, 3, 3, 3, 3]),
   fig("compound", 3, "Duolet", [9, 9]),
   fig("compound", 3, "Double", [3], true),
+  fig("compound", 4, "Syncope ternaire", [3, 6, 3, 6]),
+  fig("compound", 4, "Silence + 5 doubles", [-3, 3, 3, 3, 3, 3]),
+  fig("compound", 4, "Contretemps en doubles", [-3, 3, -3, 3, -3, 3]),
+  fig("compound", 4, "2 croches + 2 doubles", [6, 6, 3, 3]),
 ];
 
 // ===== STATE =====
@@ -81,7 +94,9 @@ function makeBar() {
     while (position < segment.len) {
       const halfRestAllowed = segment.len > 24 && (segment.len % 24 === 0 ? position % 24 === 0 : position <= 12);
       const fits = figuresFor(segment.family, segment.len - position).filter((f) => !f.single && (f.name !== "Demi-pause" || halfRestAllowed));
-      const weighted = fits.flatMap((f) => Array(f.level === level ? 3 : f.notes[0] < 0 || length(f) >= 36 ? 1 : 2).fill(f));
+      // Expert mostly picks the two hardest groups
+      const weight = (f) => level === 4 ? [1, 1, 3, 6][f.level - 1] : f.level === level ? 3 : f.notes[0] < 0 || length(f) >= 36 ? 1 : 2;
+      const weighted = fits.flatMap((f) => Array(weight(f)).fill(f));
       const figure = weighted[Math.floor(Math.random() * weighted.length)];
       bar.push({ figure, start: segment.start + position });
       position += length(figure);
@@ -115,7 +130,7 @@ function drawFigure(figure, width) {
   const beamed = [];
   let group = [];
   for (const note of [...notes, { d: 99 }]) {
-    if (!note.rest && note.d < 12) group.push(note);
+    if (!note.rest && note.d < 8) group.push(note);
     else { if (group.length > 1) beamed.push(group); group = []; }
   }
   const inBeam = new Set(beamed.flat());
@@ -133,15 +148,15 @@ function drawFigure(figure, width) {
       else if (d >= 12) out += `<path d="M${x - 3} 18 l8 9 l-5 6 l6 8 q-9 -3 -6 6" fill="none" stroke="#1d2433" stroke-width="2.6"/>`;
       else {
         out += line(x + 6, 26, x, 44) + `<circle cx="${x - 1}" cy="28" r="3"/><path d="M${x - 1} 30 q4 2 7 -4" fill="none" stroke="#1d2433"/>`;
-        if (d === 3) out += `<circle cx="${x - 3}" cy="35" r="3"/><path d="M${x - 3} 37 q4 2 7 -4" fill="none" stroke="#1d2433"/>`;
+        if (d <= 3) out += `<circle cx="${x - 3}" cy="35" r="3"/><path d="M${x - 3} 37 q4 2 7 -4" fill="none" stroke="#1d2433"/>`;
       }
     } else {
       const hollow = d >= 24;
       out += `<ellipse cx="${x}" cy="44" rx="6" ry="4.5" transform="rotate(-20 ${x} 44)" fill="${hollow ? "none" : "#1d2433"}" stroke="#1d2433" stroke-width="${hollow ? 2 : 1}"/>`;
       if (d < 48) out += line(x + 5.4, 43, x + 5.4, 10);
-      if (d < 12 && !inBeam.has(note)) {
+      if (d < 8 && !inBeam.has(note)) {
         out += `<path d="M${x + 5.4} 10 q10 8 5 19" fill="none" stroke="#1d2433" stroke-width="2.2"/>`;
-        if (d === 3) out += `<path d="M${x + 5.4} 17 q10 8 5 17" fill="none" stroke="#1d2433" stroke-width="2.2"/>`;
+        if (d <= 3) out += `<path d="M${x + 5.4} 17 q10 8 5 17" fill="none" stroke="#1d2433" stroke-width="2.2"/>`;
       }
     }
     if (dotted) out += `<circle cx="${x + 11}" cy="${rest ? 32 : 42}" r="2.2"/>`;
@@ -150,14 +165,14 @@ function drawFigure(figure, width) {
   for (const g of beamed) {
     out += line(g[0].x + 5.4, 11.5, g.at(-1).x + 5.4, 11.5, 4);
     g.forEach((note, i) => {
-      if (note.d !== 3) return;
+      if (note.d > 3) return;
       const x = note.x + 5.4;
-      if (g[i + 1]?.d === 3) out += line(x, 18, g[i + 1].x + 5.4, 18, 4);
-      else if (g[i - 1]?.d !== 3) out += line(x, 18, x + (i === 0 ? 9 : -9), 18, 4);
+      if (g[i + 1]?.d <= 3) out += line(x, 18, g[i + 1].x + 5.4, 18, 4);
+      else if (!(g[i - 1]?.d <= 3)) out += line(x, 18, x + (i === 0 ? 9 : -9), 18, 4);
     });
   }
 
-  const tuplet = figure.name === "Triolet" ? 3 : figure.name === "Duolet" ? 2 : 0;
+  const tuplet = figure.name === "Sextolet" ? 6 : figure.name.startsWith("Triolet") ? 3 : figure.name === "Duolet" ? 2 : 0;
   if (tuplet) out += `<text x="${(notes[0].x + notes.at(-1).x) / 2 + 5}" y="5" font-size="13" font-style="italic" text-anchor="middle">${tuplet}</text>`;
 
   return `<svg viewBox="0 0 ${width} 56" preserveAspectRatio="xMinYMid meet">${out}</svg>`;
@@ -249,7 +264,7 @@ function drawPalette() {
     figures.sort((a, b) => length(b) - length(a) || a.notes.length - b.notes.length);
     figures.forEach((figure) => {
       const tile = document.createElement("div");
-      const width = figure.name === "Pause" ? 48 : Math.max(48, length(figure) * 4);
+      const width = figure.name === "Pause" ? 48 : Math.max(48, length(figure) * 4, figure.notes.length * 13);
       tile.className = "tile";
       tile.style.width = Math.max(width + 14, 76) + "px";
       tile.innerHTML = drawFigure(figure, matchMedia("(max-width: 640px)").matches ? Math.min(width, 64) : width) + figureName(figure.name);

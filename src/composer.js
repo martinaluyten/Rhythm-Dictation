@@ -13,8 +13,8 @@ const PROGRESSIONS = [
 
 // ===== RHYTHM CELLS (negative = rest) =====
 const CELLS = {
-  simple: { base: [[12], [6, 6]], extra: [[[24]], [[24], [18, 6], [-12]], [[18, 6], [3, 3, 3, 3], [6, 3, 3], [9, 3], [6, 12, 6]]] },
-  compound: { base: [[18], [6, 6, 6], [12, 6]], extra: [[[36]], [[36], [6, 12], [-6, 6, 6]], [[9, 3, 6], [6, 3, 3, 6]]] },
+  simple: { base: [[12], [6, 6]], extra: [[[24]], [[24], [18, 6], [-12]], [[18, 6], [3, 3, 3, 3], [6, 3, 3], [9, 3], [6, 12, 6]], [[4, 4, 4], [3, 6, 3], [3, 9], [3, 3, 6], [-6, 6], [9, 3]]] },
+  compound: { base: [[18], [6, 6, 6], [12, 6]], extra: [[[36]], [[36], [6, 12], [-6, 6, 6]], [[9, 3, 6], [6, 3, 3, 6]], [[3, 3, 3, 3, 6], [3, 3, 6, 6], [3, 6, 3, 6], [6, 3, 3, 3, 3]]] },
 };
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -30,7 +30,7 @@ function weightedPick(items, weight) {
 // ===== RHYTHM =====
 // A few cells are reused during the whole exercise, so the melody has a recognisable motif
 function makeVocabulary(level) {
-  const choose = ({ base, extra }) => [...base, ...shuffle(extra[level - 1]).slice(0, 2)];
+  const choose = ({ base, extra }) => [...base, ...shuffle(extra[level - 1]).slice(0, level === 4 ? 4 : 2)];
   return { simple: choose(CELLS.simple), compound: choose(CELLS.compound) };
 }
 
@@ -49,7 +49,7 @@ function makeRhythm(meter, vocabulary, cadence) {
     }
     while (start < end) {
       const rested = notes.some((n) => n.rest);
-      const fits = vocabulary[segment.family].filter((c) => start + size(c) <= end && (c[0] > 0 || (start > 0 && !rested)));
+      const fits = vocabulary[segment.family].filter((c) => start + size(c) <= end && (c[0] > 0 || (start > 0 && !rested)) && (c[0] !== 4 || start % 12 === 0));
       const cell = fits.length ? pick(fits) : [end - start];
       cell.forEach((n) => {
         add(start, n);
@@ -63,6 +63,7 @@ function makeRhythm(meter, vocabulary, cadence) {
 
 // ===== PITCHES =====
 const STEP_WEIGHTS = [0.6, 7, 2.2, 0.9, 0.6, 0.35];
+const EXPERT_WEIGHTS = [0.6, 4, 2.5, 1.8, 1.5, 1.2, 0.7, 0.5];
 
 export function compose({ meter, level, tonic, minor, range, pitch }) {
   const { low, high, leap } = range;
@@ -103,7 +104,7 @@ export function compose({ meter, level, tonic, minor, range, pitch }) {
       const distance = Math.abs(interval);
       if (distance > leap) return 0;
       if (distance && Math.abs(pitch(s) - pitch(previous)) === 6) return 0;
-      weight *= STEP_WEIGHTS[distance];
+      weight *= (level === 4 ? EXPERT_WEIGHTS : STEP_WEIGHTS)[distance];
       if (distance === 0 && repeats > 0) weight *= 0.05;
       if (Math.abs(move) >= 3) weight *= distance === 1 && interval * move < 0 ? 8 : 0.15;
       if (passing && distance !== 1) weight *= 0.05;

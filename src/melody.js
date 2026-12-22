@@ -46,7 +46,7 @@ const SHARPS = [3, 0, 4, 1, 5, 2, 6];
 const FLATS = [6, 2, 5, 1, 4, 0, 3];
 const LOWEST = 26;
 const HIGHEST = 42;
-const RANGES = [{ low: 27, high: 36, leap: 2 }, { low: 27, high: 38, leap: 3 }, { low: 26, high: 40, leap: 5 }];
+const RANGES = [{ low: 27, high: 36, leap: 2 }, { low: 27, high: 38, leap: 3 }, { low: 26, high: 40, leap: 5 }, { low: 26, high: 42, leap: 7 }];
 
 function alteration(step) {
   const letter = step % 7;
@@ -98,7 +98,7 @@ function makeMelody() {
 }
 
 // ===== OCCASIONAL ACCIDENTALS (chromatic notes leading to the next one) =====
-const useAccidentals = () => level === 3 && $("accidentals").checked;
+const useAccidentals = () => level === 4 || (level === 3 && $("accidentals").checked);
 
 function addAccidentals(bars) {
   const notes = bars.flat().filter((n) => !n.rest);
@@ -111,13 +111,14 @@ function addAccidentals(bars) {
     if (Math.abs(direction) === 1 && whole && Math.abs(alteration(note.step) + direction) <= 1) candidates.push({ note, direction });
   }
   const leading = (c) => current.minor && c.direction === 1 && (c.note.step - current.tonic + 70) % 7 === 6;
-  candidates.sort(() => Math.random() - 0.5).sort((a, b) => leading(b) - leading(a)).slice(0, 3).forEach(({ note, direction }) => (note.alt += direction));
+  candidates.sort(() => Math.random() - 0.5).sort((a, b) => leading(b) - leading(a)).slice(0, level === 4 ? 6 : 3).forEach(({ note, direction }) => (note.alt += direction));
   return candidates.length > 0;
 }
 
 function newExercise() {
   stop();
-  const choices = KEYS.filter((k) => k.level <= level);
+  // Expert only draws keys with at least three sharps or flats
+  const choices = KEYS.filter((k) => k.level <= level && (level < 4 || Math.abs(k.signs) >= 3));
   keyShown = false;
   current = $("key").value === "random" ? pick(choices) : KEYS.find((k) => k.name === $("key").value);
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -211,6 +212,10 @@ function drawRhythmRow(bar, xs) {
     if (n.d >= 48) return;
     out += line(x + 4, base, x + 4, top);
     if (n.d < 12 && !groups.some((g) => g.includes(i))) out += `<path d="M${x + 4} ${top} q8 6 4 14" fill="none" stroke="${INK}" stroke-width="1.8"/>`;
+  });
+  // A small 3 above each triplet
+  bar.forEach((n, i) => {
+    if (n.d === 4 && n.start % 12 === 0) out += `<text x="${xs[i + 1] + 2}" y="9" font-size="11" font-style="italic" text-anchor="middle">3</text>`;
   });
   groups.forEach((g) => {
     out += line(xs[g[0]] + 4, top + 1, xs[g.at(-1)] + 4, top + 1, 3.5);
@@ -482,7 +487,9 @@ function showKeyName() {
 }
 
 function showAccidentalTools() {
-  $("accidental-bar").hidden = level !== 3;
+  $("accidental-bar").hidden = level < 3;
+  // Always on for Expert, so the switch is not needed there
+  $("accidentals").closest("label").hidden = level === 4;
   $("tools").hidden = !useAccidentals();
   if (!useAccidentals()) selectTool("");
 }

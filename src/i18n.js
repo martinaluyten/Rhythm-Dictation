@@ -2,7 +2,7 @@
 const TEXTS = {
   fr: {
     title: "Dictée musicale", navRhythm: "Dictée rythmique", navMelody: "Dictée mélodique",
-    beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé",
+    beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé", expert: "Expert",
     meter: "Chiffrage", tempo: "Tempo", volume: "Volume", metronome: "Métronome",
     newExercise: "Nouvel exercice", playAll: "▶ Écouter les 4", playMine: "▶ Écouter ma réponse", stop: "■ Arrêter",
     previous: "Écouter d’abord la mesure précédente",
@@ -29,7 +29,7 @@ const TEXTS = {
   },
   en: {
     title: "Music Dictation", navRhythm: "Rhythm Dictation", navMelody: "Melodic Dictation",
-    beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced",
+    beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert",
     meter: "Time signature", tempo: "Tempo", volume: "Volume", metronome: "Metronome",
     newExercise: "New exercise", playAll: "▶ Play all 4", playMine: "▶ Play my answer", stop: "■ Stop",
     previous: "Play previous measure first",
@@ -69,7 +69,10 @@ const ENGLISH_FIGURES = {
   "2 croches": "2 eighths", "3 croches": "3 eighths", "4 doubles": "4 sixteenths", "6 doubles": "6 sixteenths",
   "Galop": "Gallop", "Galop inversé": "Reverse gallop", "Sauté": "Dotted 8th + 16th", "Lombard": "Scotch snap",
   "Noire pointée croche": "Dotted quarter + 8th", "Syncope": "Syncopation", "Petite syncope": "16th syncopation",
-  "Contretemps": "Off-beat", "Triolet": "Triplet", "Duolet": "Duplet", "Sicilienne": "Siciliana",
+  "Contretemps": "Off-beat", "Triolet": "Triplet", "Triolet de noires": "Quarter triplet", "Triolet de doubles": "16th triplet", "Sextolet": "Sextuplet",
+  "Triolet noire-croche": "Swung triplet", "Triolet avec silence": "Triplet with rest", "Doubles et silence": "16ths with rest",
+  "Contretemps en doubles": "Off-beat 16ths", "Syncope enchaînée": "Chained syncopation", "Syncope ternaire": "Compound syncopation",
+  "Silence + 5 doubles": "16th rest + 5 16ths", "2 croches + 2 doubles": "2 8ths + 2 16ths", "Duolet": "Duplet", "Sicilienne": "Siciliana",
   "Croche demi-soupir": "8th + 8th rest", "Noire demi-soupir": "Quarter + 8th rest",
   "Silence + 3 doubles": "16th rest + 3 16ths", "Noire croche": "Quarter + 8th", "Croche noire": "8th + quarter",
   "2 doubles + 2 croches": "2 16ths + 2 8ths", "Croche + 4 doubles": "8th + 4 16ths",
