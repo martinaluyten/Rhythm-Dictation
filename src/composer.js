@@ -66,7 +66,7 @@ const STEP_WEIGHTS = [0.6, 7, 2.2, 0.9, 0.6, 0.35];
 const EXPERT_WEIGHTS = [0.6, 4, 2.5, 1.8, 1.5, 1.2, 0.7, 0.5];
 
 export function compose({ meter, level, tonic, minor, range, pitch }) {
-  const { low, high, leap } = range;
+  const { low, high, leap, swing, spread } = range;
   const all = Array.from({ length: high - low + 1 }, (_, i) => low + i);
   const degree = (step) => (step - tonic + 70) % 7;
   const vocabulary = makeVocabulary(level);
@@ -96,7 +96,7 @@ export function compose({ meter, level, tonic, minor, range, pitch }) {
     const step = weightedPick(all, (s) => {
       const chordTone = inChord(s, chord);
       let weight = strong ? (chordTone ? 8 : 0.1) : onBeat ? (chordTone ? 3 : 0.7) : 1;
-      weight *= Math.exp(-(((s - height) / 3) ** 2));
+      weight *= Math.exp(-(((s - height) / spread) ** 2));
       if (wanted) weight *= wanted.includes(degree(s)) ? 12 : 0.05;
       if (previous === null) return weight;
 
@@ -136,7 +136,7 @@ export function compose({ meter, level, tonic, minor, range, pitch }) {
     notes.forEach((note, i) => {
       // Each half of the melody rises, then falls
       const position = ((b % 2) + note.start / meter.ticks) / 2;
-      const height = centre - 1 + 3.5 * Math.sin(Math.PI * position);
+      const height = centre - swing / 2 + swing * Math.sin(Math.PI * position);
       const last = i === notes.length - 1;
       let wanted = null;
       if (b === 0 && i === 0) wanted = [0, 2, 4];

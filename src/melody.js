@@ -44,9 +44,15 @@ const KEYS = [
 // ===== PITCH (step = diatonic position, Do4 = 28) =====
 const SHARPS = [3, 0, 4, 1, 5, 2, 6];
 const FLATS = [6, 2, 5, 1, 4, 0, 3];
-const LOWEST = 26;
+const LOWEST = 24;
 const HIGHEST = 42;
-const RANGES = [{ low: 27, high: 36, leap: 2 }, { low: 27, high: 38, leap: 3 }, { low: 26, high: 40, leap: 5 }, { low: 26, high: 42, leap: 7 }];
+// The range (and how much of it is used) grows with the level
+const RANGES = [
+  { low: 27, high: 37, leap: 3, swing: 6, spread: 3 },
+  { low: 26, high: 39, leap: 4, swing: 8.5, spread: 3.5 },
+  { low: 25, high: 41, leap: 5, swing: 11, spread: 4 },
+  { low: 24, high: 42, leap: 7, swing: 13, spread: 5 },
+];
 
 function alteration(step) {
   const letter = step % 7;
