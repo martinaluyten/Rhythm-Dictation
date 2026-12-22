@@ -315,32 +315,55 @@ function makeScore(b, parent, className, steps, colors, signs) {
 }
 
 function makeEditable(b, { box, xs }) {
-  const locate = (e) => {
+  const locate = (point, column) => {
     const rect = box.getBoundingClientRect();
-    const px = e.clientX - rect.left + box.scrollLeft;
-    const py = e.clientY - rect.top;
+    const px = point.clientX - rect.left + box.scrollLeft;
+    const py = point.clientY - rect.top;
     const open = target[b].map((n, i) => i).filter((i) => !target[b][i].rest && !isGiven(b, i));
     if (!open.length) return null;
-    const i = open.reduce((a, c) => (Math.abs(xs[c] - px) < Math.abs(xs[a] - px) ? c : a));
+    const i = column ?? open.reduce((a, c) => (Math.abs(xs[c] - px) < Math.abs(xs[a] - px) ? c : a));
     const step = Math.max(LOWEST, Math.min(HIGHEST, Math.round(30 + (BOTTOM - py) / GAP)));
-    return { i, step };
+    return { i, step, px, py };
   };
 
+  const preview = ({ i, step }) => {
+    const alt = tool ?? resolve(shown(b).map((n, k) => (k === i ? { step, acc: null } : n)))[i];
+    box.querySelector("g").innerHTML = `<g opacity=".45">${drawHead(xs[i], step, 12)}</g><text x="${xs[i]}" y="58" font-size="15" font-weight="700" text-anchor="middle">${noteName(step, alt)}</text>`;
+  };
+  const hidePreview = () => (box.querySelector("g").innerHTML = "");
+
+  let press = null;
+
+  // A finger that starts on a note column slides the note; elsewhere it scrolls the page
+  box.addEventListener("touchstart", (e) => {
+    const spot = locate(e.touches[0]);
+    if (spot && spot.py > 46 && Math.abs(spot.px - xs[spot.i]) <= 22) e.preventDefault();
+  }, { passive: false });
+
+  box.onpointerdown = (e) => {
+    const spot = locate(e);
+    if (!spot) return;
+    box.setPointerCapture(e.pointerId);
+    press = { i: spot.i, step: spot.step, slid: false };
+    preview(spot);
+  };
   box.onpointermove = (e) => {
-    const spot = locate(e);
-    if (!spot) return;
-    box.querySelector("g").innerHTML = `<g opacity=".35">${drawHead(xs[spot.i], spot.step, 12)}</g>`;
-    box.querySelector("svg > text:last-of-type").textContent = noteName(spot.step, tool ?? resolve(shown(b).map((n, i) => (i === spot.i ? { step: spot.step, acc: null } : n)))[spot.i]);
+    const spot = locate(e, press?.i);
+    if (!spot || (!press && e.pointerType === "touch")) return;
+    if (press && spot.step !== press.step) press.slid = true;
+    preview(spot);
   };
-  box.onpointerleave = () => {
-    box.querySelector("g").innerHTML = "";
-    box.querySelector("svg > text:last-of-type").textContent = "";
+  box.onpointerleave = () => !press && hidePreview();
+  box.onpointercancel = () => {
+    press = null;
+    hidePreview();
   };
-  box.onclick = (e) => {
-    const spot = locate(e);
-    if (!spot) return;
+  box.onpointerup = (e) => {
+    if (!press) return;
+    const spot = locate(e, press.i);
     const note = answer[b][spot.i];
-    const remove = note.step === spot.step && note.acc === tool;
+    const remove = !press.slid && note.step === spot.step && note.acc === tool;
+    press = null;
     note.step = remove ? null : spot.step;
     note.acc = remove ? null : tool;
     checked = false;
@@ -351,6 +374,8 @@ function makeEditable(b, { box, xs }) {
 
 function draw() {
   const scrolled = [...$("staff").querySelectorAll(".mine")].map((box) => box.scrollLeft);
+  // Keep the height while redrawing, so the page does not jump
+  $("staff").style.minHeight = $("staff").offsetHeight + "px";
   $("staff").innerHTML = "";
   $("staff").classList.toggle("long", meter().ticks > 48);
   const count = showFirst.filter(Boolean).length;
@@ -392,6 +417,7 @@ function draw() {
     }
   }
   $("staff").querySelectorAll(".mine").forEach((box, b) => (box.scrollLeft = scrolled[b] ?? 0));
+  $("staff").style.minHeight = "";
 }
 
 // ===== PLAYBACK =====
@@ -512,7 +538,11 @@ $("clear").onclick = () => {
   say($("message"), "");
   draw();
 };
-addEventListener("resize", draw);
+let drawnWidth = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth !== drawnWidth) draw();
+  drawnWidth = innerWidth;
+});
 addEventListener("pageshown", draw);
 
 addEventListener("language", () => {

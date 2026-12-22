@@ -100,3 +100,6 @@ nav a.active { color: #1d2433; border-bottom: 4px solid #c4752b; }
   #palette .tile { flex: none; width: 76px !important; font-size: 10px; }
   #palette .tile svg { height: 44px; }
 }
+
+/* ===== SLIDING NOTES ===== */
+.score.editable { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

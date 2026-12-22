@@ -168,6 +168,7 @@ function drawStaff() {
   const { ticks, beats, sub } = meter();
   $("staff").classList.toggle("long", ticks > 48);
   const percent = (t) => (t / ticks) * 100 + "%";
+  $("staff").style.minHeight = $("staff").offsetHeight + "px";
   $("staff").innerHTML = "";
 
   const grid = (b) => {
@@ -230,6 +231,7 @@ function drawStaff() {
     slot.append(key);
     target[b].forEach((item) => addFigure(key, item));
   });
+  $("staff").style.minHeight = "";
 }
 
 function drawPalette() {
@@ -425,7 +427,11 @@ $("clear").onclick = () => {
   say($("message"), "");
   drawStaff();
 };
-addEventListener("resize", drawStaff);
+let drawnWidth = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth !== drawnWidth) drawStaff();
+  drawnWidth = innerWidth;
+});
 addEventListener("pageshown", drawStaff);
 
 newExercise();
