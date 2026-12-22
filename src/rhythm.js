@@ -236,7 +236,7 @@ function drawStaff() {
     bar.forEach((item) => {
       const el = addFigure(measure, item);
       el.onpointerdown = (e) => drag(e, item.figure, { bar: b, item });
-      if (revealed[b] && !isFigureRight(item, b)) el.classList.add("mistake");
+      if (revealed[b]) el.classList.add(isFigureRight(item, b) ? "ok" : "mistake");
     });
 
     if (!revealed[b]) return;
@@ -410,6 +410,7 @@ function check() {
     el.classList.remove("right", "wrong");
     el.classList.add(right ? "right" : "wrong");
     if (right) score++;
+    el.querySelectorAll(".placed").forEach((placed, i) => placed.classList.add(isFigureRight(answer[b][i], b) ? "ok" : "mistake"));
   });
   say($("message"), score === BARS ? "allRight" : "scoreRhythm", { score });
 }

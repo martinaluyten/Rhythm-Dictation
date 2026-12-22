@@ -430,10 +430,21 @@ function draw() {
     const signs = target[b].map((n, i) => (n.rest ? null : notes[i].acc));
     const colors = target[b].map((n, i) => {
       if (isGiven(b, i)) return "#2f7a3a";
-      return revealed[b] && wrong[i] ? "#d93a2b" : INK;
+      // Green when right, red when wrong
+      if (!(revealed[b] || checked)) return INK;
+      return wrong[i] ? "#d93a2b" : "#2f7a3a";
     });
     const result = revealed[b] || checked ? (isBarRight(b) ? "right" : "wrong") : "";
-    makeEditable(b, makeScore(b, slot, "editable mine " + result, steps, colors, signs));
+    const score = makeScore(b, slot, "editable mine " + result, steps, colors, signs);
+    makeEditable(b, score);
+
+    // A red ? shows where a note is missing
+    if (result) {
+      target[b].forEach((n, i) => {
+        if (n.rest || steps[i] !== null) return;
+        score.box.querySelector("svg").insertAdjacentHTML("beforeend", `<text x="${score.xs[i]}" y="${y(34) + 9}" font-size="26" font-weight="700" fill="#d93a2b" text-anchor="middle">?</text>`);
+      });
+    }
 
     if (revealed[b]) {
       slot.insertAdjacentHTML("beforeend", `<div class="caption">${t(isBarRight(b) ? "correct" : "correctSolution")}</div>`);

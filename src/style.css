@@ -142,3 +142,5 @@ nav a.active { border-bottom: 3px solid var(--ink); }
   h1 { font-size: 34px; }
   #palette { margin: 0 -12px 0 -22px; padding-left: 12px; padding-right: 12px; background: #fffdf8; }
 }
+
+.placed.ok { background: rgba(47, 122, 58, .2); outline: 2px solid #2f7a3a; }
