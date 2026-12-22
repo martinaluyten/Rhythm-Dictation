@@ -203,7 +203,9 @@ function drawRhythmRow(bar, xs) {
   bar.forEach((n, i) => {
     const x = xs[i];
     if (n.rest) {
-      out += `<text x="${x}" y="${base}" font-size="11" fill="#6d685c" text-anchor="middle">${t(n.d >= 12 ? "quarterRest" : "eighthRest")}</text>`;
+      // Rest symbols are narrow, so they never cover the neighbouring notes
+      if (n.d >= 12) out += `<path d="M${x - 3} 14 l7 8 l-5 6 l6 7 q-8 -3 -6 6" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+      else out += line(x + 4, 22, x - 1, 39) + `<circle cx="${x - 2}" cy="24" r="2.6"/><path d="M${x - 2} 26 q4 2 6 -3" fill="none" stroke="${INK}"/>`;
       return;
     }
     const hollow = n.d >= 24;
