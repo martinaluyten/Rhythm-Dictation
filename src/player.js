@@ -1,0 +1,144 @@
+// ===== AUDIO =====
+let audio = null;
+let master = null;
+let frame = 0;
+
+function tone(midi, at, duration, accent = 1) {
+  const frequency = 440 * 2 ** ((midi - 69) / 12);
+  const attack = Math.min(0.07, duration * 0.25);
+  const release = Math.min(0.09, duration * 0.25);
+  const end = at + duration * 0.95;
+  const gain = audio.createGain();
+  gain.connect(master);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(0.2 * accent, at + attack);
+  gain.gain.setValueAtTime(0.2 * accent, end - release);
+  gain.gain.linearRampToValueAtTime(0, end);
+
+  const vibrato = audio.createOscillator();
+  const depth = audio.createGain();
+  vibrato.frequency.value = 5;
+  depth.gain.setValueAtTime(0, at);
+  depth.gain.linearRampToValueAtTime(frequency * 0.005, at + Math.min(0.5, duration));
+  vibrato.connect(depth);
+  vibrato.start(at);
+  vibrato.stop(end);
+
+  [1, 0.12, 0.04].forEach((volume, i) => {
+    const osc = audio.createOscillator();
+    const partial = audio.createGain();
+    osc.frequency.value = frequency * (i + 1);
+    partial.gain.value = volume;
+    depth.connect(osc.frequency);
+    osc.connect(partial).connect(gain);
+    osc.start(at);
+    osc.stop(end);
+  });
+
+  const noise = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const breath = audio.createGain();
+  noise.buffer = breathBuffer();
+  noise.loop = true;
+  filter.type = "bandpass";
+  filter.frequency.value = frequency * 2;
+  filter.Q.value = 3;
+  breath.gain.value = 0.08;
+  noise.connect(filter).connect(breath).connect(gain);
+  noise.start(at);
+  noise.stop(end);
+}
+
+let noiseData = null;
+function breathBuffer() {
+  if (!noiseData) {
+    noiseData = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const samples = noiseData.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  return noiseData;
+}
+
+function tick(at, strong) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.frequency.value = strong ? 440 : 350;
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(strong ? 0.09 : 0.05, at + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
+  osc.connect(gain).connect(master);
+  osc.start(at);
+  osc.stop(at + 0.1);
+}
+
+export function stop() {
+  cancelAnimationFrame(frame);
+  document.querySelector(".playhead")?.remove();
+  if (master) {
+    const old = master;
+    old.gain.setTargetAtTime(0, audio.currentTime, 0.015);
+    setTimeout(() => old.disconnect(), 100);
+  }
+  master = null;
+}
+
+export function context() {
+  audio ??= new AudioContext();
+  audio.resume();
+  return audio;
+}
+
+function open(volume) {
+  stop();
+  context();
+  master = audio.createGain();
+  master.gain.value = volume;
+  master.connect(audio.destination);
+}
+
+export function playChord(midis, volume) {
+  open(volume);
+  const start = audio.currentTime + 0.05;
+  midis.forEach((midi, i) => tone(midi, start + i * 0.45, 0.45));
+  midis.forEach((midi) => tone(midi, start + midis.length * 0.45, 1.6));
+}
+
+export function playNote(midi, volume) {
+  open(volume);
+  tone(midi, audio.currentTime + 0.02, 0.5);
+}
+
+export function playScale(midis, volume) {
+  open(volume);
+  const start = audio.currentTime + 0.05;
+  midis.forEach((midi, i) => tone(midi, start + i * 0.42, 0.45));
+}
+
+export function playBars({ accents = [0], ticks, beats = [], pulse = 12, bars, chosen, tempo, volume, click, measure }) {
+  open(volume);
+  const seconds = 60 / tempo / pulse;
+  const countIn = audio.currentTime + 0.1;
+  const begin = countIn + ticks * seconds;
+
+  for (let i = 0; i <= chosen.length; i++) {
+    if (i === 0 || click) beats.forEach((t) => tick(countIn + (i * ticks + t) * seconds, accents.includes(t)));
+  }
+  chosen.forEach((b, i) => {
+    bars[b].forEach((n) => tone(n.midi, begin + (i * ticks + n.start) * seconds, n.d * seconds, n.accent));
+  });
+
+  const head = document.createElement("div");
+  head.className = "playhead";
+  const follow = () => {
+    const position = (audio.currentTime - begin) / seconds;
+    const box = measure(chosen[Math.floor(position / ticks)]);
+    if (position >= ticks * chosen.length) return head.remove();
+    if (box) {
+      const { from = 0, span = 1 } = box.dataset;
+      head.style.left = (Number(from) + ((position % ticks) / ticks) * Number(span)) * 100 + "%";
+      box.append(head);
+    }
+    frame = requestAnimationFrame(follow);
+  };
+  follow();
+}

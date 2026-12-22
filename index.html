@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhythm Dictation</title>
+<meta name="claude:search" content="An ear training site with a rhythm dictation page and a melodic dictation page. Listen to four measures, then drag rhythm figures onto a line or click notes onto a staff, and compare with the solution. Three levels.">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main>
+  <nav>
+    <a href="#rhythm" data-i18n="navRhythm"></a>
+    <a href="#melodic" data-i18n="navMelody"></a>
+    <div class="languages">
+      <button data-language="fr">FR</button>
+      <button data-language="en">EN</button>
+    </div>
+  </nav>
+
+  <section id="rhythm">
+  <h1 data-i18n="navRhythm"></h1>
+
+  <div class="bar" id="levels">
+    <button data-level="1" class="active" data-i18n="beginner"></button>
+    <button data-level="2" data-i18n="intermediate"></button>
+    <button data-level="3" data-i18n="advanced"></button>
+  </div>
+
+  <div class="bar">
+    <label><span data-i18n="meter"></span>
+      <select id="meter"></select>
+    </label>
+    <label><span data-i18n="tempo"></span> <input id="tempo" type="range" min="40" max="120" value="70"><span id="bpm">70</span></label>
+    <label><span data-i18n="volume"></span> <input id="volume" type="range" min="0" max="100" value="60"></label>
+    <label><input id="click" type="checkbox" checked> <span data-i18n="metronome"></span></label>
+  </div>
+
+  <div class="bar">
+    <button id="new" data-i18n="newExercise"></button>
+    <button id="play" class="primary" data-i18n="playAll"></button>
+    <button id="mine" data-i18n="playMine"></button>
+    <button id="stop" data-i18n="stop"></button>
+    <label class="switch"><input id="previous" type="checkbox"><span></span><b data-i18n="previous"></b></label>
+  </div>
+
+  <div id="staff"></div>
+
+  <div class="bar">
+    <button id="check" class="primary" data-i18n="check"></button>
+    <button id="solution" data-i18n="solution"></button>
+    <button id="clear" data-i18n="clear"></button>
+    <span id="message"></span>
+  </div>
+
+  <div id="palette"></div>
+  <p class="hint" data-i18n="rhythmHint"></p>
+  </section>
+
+  <section id="melodic" hidden>
+  <h1 data-i18n="navMelody"></h1>
+
+  <div class="bar" id="m-levels">
+    <button data-level="1" class="active" data-i18n="beginner"></button>
+    <button data-level="2" data-i18n="intermediate"></button>
+    <button data-level="3" data-i18n="advanced"></button>
+  </div>
+
+  <div class="bar">
+    <label><span data-i18n="key"></span> <select id="m-key"></select></label>
+    <label><span data-i18n="meter"></span>
+      <select id="m-meter"></select>
+    </label>
+    <label><span data-i18n="tempo"></span> <input id="m-tempo" type="range" min="40" max="120" value="65"><span id="m-bpm">65</span></label>
+    <label><span data-i18n="volume"></span> <input id="m-volume" type="range" min="0" max="100" value="60"></label>
+    <label><input id="m-click" type="checkbox" checked> <span data-i18n="metronome"></span></label>
+  </div>
+
+  <div class="bar">
+    <button id="m-new" data-i18n="newExercise"></button>
+    <button id="m-tonic" data-i18n="tonic"></button>
+    <button id="m-scale" data-i18n="scale"></button>
+    <button id="m-play" class="primary" data-i18n="playAll"></button>
+    <button id="m-mine" data-i18n="playMine"></button>
+    <button id="m-stop" data-i18n="stop"></button>
+    <details id="m-menu" class="menu">
+      <summary id="m-summary">First notes ▾</summary>
+      <div class="drop">
+        <label class="switch"><input id="m-first" type="checkbox"><span></span><b data-i18n="allMeasures"></b></label>
+        <hr>
+        <label class="switch"><input id="m-first-0" type="checkbox"><span></span><b data-i18n="measureN" data-n="1"></b></label>
+        <label class="switch"><input id="m-first-1" type="checkbox"><span></span><b data-i18n="measureN" data-n="2"></b></label>
+        <label class="switch"><input id="m-first-2" type="checkbox"><span></span><b data-i18n="measureN" data-n="3"></b></label>
+        <label class="switch"><input id="m-first-3" type="checkbox"><span></span><b data-i18n="measureN" data-n="4"></b></label>
+      </div>
+    </details>
+    <label class="switch"><input id="m-previous" type="checkbox"><span></span><b data-i18n="previous"></b></label>
+  </div>
+
+  <div class="bar">
+    <span><span data-i18n="keyName"></span> <strong id="m-name"></strong></span>
+    <button id="m-reveal"></button>
+  </div>
+
+  <div class="bar" id="m-accidental-bar" hidden>
+    <label class="switch"><input id="m-accidentals" type="checkbox"><span></span><b data-i18n="accidentals"></b></label>
+    <span id="m-tools" class="bar tools">
+      <span data-i18n="writeWith"></span>
+      <button data-acc="" data-i18n="noAccidental" class="active"></button>
+      <button data-acc="1">♯</button>
+      <button data-acc="-1">♭</button>
+      <button data-acc="0">♮</button>
+    </span>
+  </div>
+
+  <div id="m-staff"></div>
+
+  <div class="bar">
+    <button id="m-check" class="primary" data-i18n="check"></button>
+    <button id="m-solution" data-i18n="solution"></button>
+    <button id="m-clear" data-i18n="clear"></button>
+    <span id="m-message"></span>
+  </div>
+
+  <p class="hint" data-i18n="melodyHint"></p>
+  </section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
