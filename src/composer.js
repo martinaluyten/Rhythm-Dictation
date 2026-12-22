@@ -62,8 +62,13 @@ function makeRhythm(meter, vocabulary, cadence) {
 }
 
 // ===== PITCHES =====
-const STEP_WEIGHTS = [0.6, 7, 2.2, 0.9, 0.6, 0.35];
-const EXPERT_WEIGHTS = [0.6, 4, 2.5, 1.8, 1.5, 1.2, 0.7, 0.5];
+// How often each interval appears, per level (unison, 2nd, 3rd, 4th ... octave)
+const INTERVAL_WEIGHTS = [
+  [0.6, 8, 2, 0.5],
+  [0.6, 6, 3.5, 1.6, 1],
+  [0.4, 3.5, 3.5, 2.8, 2.4, 1.8],
+  [0.3, 2.5, 3, 3, 3, 2.6, 2, 2],
+];
 
 export function compose({ meter, level, tonic, minor, range, pitch }) {
   const { low, high, leap, swing, spread } = range;
@@ -104,7 +109,7 @@ export function compose({ meter, level, tonic, minor, range, pitch }) {
       const distance = Math.abs(interval);
       if (distance > leap) return 0;
       if (distance && Math.abs(pitch(s) - pitch(previous)) === 6) return 0;
-      weight *= (level === 4 ? EXPERT_WEIGHTS : STEP_WEIGHTS)[distance];
+      weight *= INTERVAL_WEIGHTS[level - 1][distance] ?? 0;
       if (distance === 0 && repeats > 0) weight *= 0.05;
       if (Math.abs(move) >= 3) weight *= distance === 1 && interval * move < 0 ? 8 : 0.15;
       if (passing && distance !== 1) weight *= 0.05;
