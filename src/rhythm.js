@@ -288,7 +288,24 @@ function freeStart(bar, figure, wanted) {
   return best;
 }
 
+// Without pulsations, figures simply follow each other, as on paper
+function pack(bar) {
+  let start = 0;
+  for (const item of answer[bar].sort((a, b) => a.start - b.start)) {
+    item.start = start;
+    start += length(item.figure);
+  }
+}
+
 function place(bar, figure, wanted) {
+  if (!$("pulses").checked) {
+    const used = answer[bar].reduce((sum, i) => sum + length(i.figure), 0);
+    if (used + length(figure) > meter().ticks) return false;
+    const next = answer[bar].sort((a, b) => a.start - b.start).find((i) => wanted < i.start + length(i.figure) / 2);
+    answer[bar].push({ figure, start: next ? next.start - 0.5 : meter().ticks });
+    pack(bar);
+    return true;
+  }
   const start = freeStart(bar, figure, wanted);
   if (start === null) return false;
   answer[bar].push({ figure, start });
@@ -345,6 +362,7 @@ function drag(event, figure, origin) {
         return used < meter().ticks && place(b, figure, used);
       });
     }
+    if (!$("pulses").checked) answer.forEach((_, b) => pack(b));
     drawStaff();
   };
 
@@ -418,6 +436,22 @@ $("levels").onclick = (e) => {
   newExercise();
 };
 $("meter").onchange = newExercise;
+
+// The pulsation choice is remembered
+function showPulses() {
+  $("staff").classList.toggle("no-pulses", !$("pulses").checked);
+  if (!$("pulses").checked) answer.forEach((_, b) => pack(b));
+}
+try {
+  $("pulses").checked = localStorage.getItem("pulses") !== "off";
+} catch {}
+$("pulses").onchange = () => {
+  try {
+    localStorage.setItem("pulses", $("pulses").checked ? "on" : "off");
+  } catch {}
+  showPulses();
+  drawStaff();
+};
 addEventListener("language", () => {
   fillMeterMenu($("meter"));
   drawPalette();
@@ -450,3 +484,4 @@ addEventListener("resize", () => {
 addEventListener("pageshown", drawStaff);
 
 newExercise();
+showPulses();

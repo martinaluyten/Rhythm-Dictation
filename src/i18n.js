@@ -2,7 +2,7 @@
 const TEXTS = {
   fr: {
     title: "Dictée musicale", navRhythm: "Dictée rythmique", navMelody: "Dictée mélodique",
-    beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé", expert: "Expert",
+    beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé", pulses: "Afficher les pulsations", expert: "Expert",
     meter: "Chiffrage", tempo: "Tempo", volume: "Volume", metronome: "Métronome",
     newExercise: "Nouvel exercice", playAll: "▶ Écouter les 4", playMine: "▶ Écouter ma réponse", stop: "■ Arrêter",
     previous: "Écouter d’abord la mesure précédente",
@@ -29,7 +29,7 @@ const TEXTS = {
   },
   en: {
     title: "Music Dictation", navRhythm: "Rhythm Dictation", navMelody: "Melodic Dictation",
-    beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert",
+    beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", pulses: "Show the beats", expert: "Expert",
     meter: "Time signature", tempo: "Tempo", volume: "Volume", metronome: "Metronome",
     newExercise: "New exercise", playAll: "▶ Play all 4", playMine: "▶ Play my answer", stop: "■ Stop",
     previous: "Play previous measure first",
