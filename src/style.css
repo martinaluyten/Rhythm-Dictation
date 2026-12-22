@@ -109,46 +109,36 @@ nav a.active { color: #1f2f6b; border-bottom: 4px solid #c4752b; }
 .no-pulses .measure .beat, .no-pulses .measure .sub { visibility: hidden; }
 
 /* ===== NOTEBOOK AND SKETCHBOOK DESIGN ===== */
-:root { --ink: #1f2f6b; --wobble: 255px 14px 225px 14px / 14px 225px 14px 255px; --wobble-2: 14px 225px 14px 255px / 255px 14px 225px 14px; }
-body { background: #eee8da; color: var(--ink); font-family: "Patrick Hand", "Comic Sans MS", cursive; font-size: 18px; }
-main { min-height: 100vh; padding-left: 58px; padding-right: 24px; background-color: #fffdf6; background-image: linear-gradient(90deg, transparent 36px, #e58a8a 36px, #e58a8a 38px, transparent 38px), repeating-linear-gradient(transparent 0 27px, #d5e4f5 27px 28px); box-shadow: 0 0 18px rgba(31, 47, 107, .15); }
-h1 { display: inline-block; margin: 0 0 18px; padding: 8px 26px; font-family: "Caveat", cursive; font-size: 42px; line-height: 1.1; background: #ffe0b5; border-radius: 48% 52% 55% 45% / 58% 62% 38% 42%; }
-h1::after { content: " \266A"; }
+:root { --ink: #1f2f6b; --line: #c5cbe0; }
+body { background: #f1eee6; color: var(--ink); }
+main { min-height: 100vh; padding-left: 52px; background: linear-gradient(90deg, transparent 30px, #efb4b4 30px, #efb4b4 32px, transparent 32px) #fffdf8; }
+h1 { font-family: "Caveat", cursive; font-size: 40px; }
 
-button, select, .menu summary { border: 2px solid var(--ink); border-radius: var(--wobble); color: var(--ink); }
-button:nth-of-type(even) { border-radius: var(--wobble-2); }
-button.active, button.primary { background: var(--ink); color: #fff; }
-#levels button.active, #m-levels button.active { background: #ffe66d; color: var(--ink); }
+button, select, .menu summary { border: 1px solid var(--line); border-radius: 10px; color: var(--ink); }
+button.active, button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-/* Big round play button */
-.hero { display: flex; gap: 12px; align-items: center; padding: 0 8px 0 0; border: 0; background: none; font-size: 22px; }
-.hero i { display: grid; place-items: center; width: 68px; height: 64px; padding-left: 5px; font-style: normal; font-size: 28px; color: #fff; background: var(--ink); border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%; box-shadow: 4px 4px 0 #cfd8ee; }
+/* Main play button */
+.hero { display: flex; gap: 8px; align-items: center; background: var(--ink); border-color: var(--ink); color: #fff; }
+.hero i { font-style: normal; }
 
-nav { border-bottom: 0; gap: 10px; align-items: center; }
-nav a { padding: 8px 18px; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: var(--wobble); }
-nav a.active { background: #ffe66d; border-bottom: 2px solid var(--ink); }
+nav { border-bottom: 1px solid var(--line); }
+nav a.active { border-bottom: 3px solid var(--ink); }
 
-.legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 14px 0 0; }
+.legend { display: flex; gap: 16px; margin: 12px 0 0; font-size: 13px; }
 .legend span:first-child { color: #1d6b35; }
 .legend span:last-child { color: #b4232a; }
 
-/* One colour for each kind of figure */
-.tile { border: 2px solid var(--ink); border-radius: 18px 12px 22px 10px; font-size: 15px; }
-.tile:nth-child(even) { border-radius: 12px 20px 10px 22px; }
-.tile.silences, .placed.silences { background: #c6e0ff; }
-.tile.notes, .placed.notes { background: #ffd9a8; }
-.tile.figures, .placed.figures { background: #dfcdf6; }
-.placed { border-radius: 14px; }
-.placed.mistake { background: rgba(217, 58, 43, .3); }
-#palette h2 { font-size: 20px; font-weight: 400; }
+/* One soft colour for each kind of figure */
+.tile { border: 1px solid var(--line); }
+.tile.silences, .placed.silences { background: rgba(60, 130, 230, .12); }
+.tile.notes, .placed.notes { background: rgba(240, 150, 30, .15); }
+.tile.figures, .placed.figures { background: rgba(130, 80, 210, .11); }
+.placed.mistake { background: rgba(217, 58, 43, .25); }
 
-.beat { color: #8a4a2e; border-color: #8a4a2e; }
-.drop, .score { border-radius: 10px; }
+.beat { color: #8a6a55; border-color: #c9b3a3; }
 
 @media (max-width: 640px) {
-  main { padding-left: 26px; padding-right: 12px; background-image: linear-gradient(90deg, transparent 13px, #e58a8a 13px, #e58a8a 15px, transparent 15px), repeating-linear-gradient(transparent 0 27px, #d5e4f5 27px 28px); }
-  h1 { font-size: 34px; padding: 8px 18px; }
-  nav a { padding: 8px 10px; }
-  #palette { margin: 0 -12px 0 -26px; padding-left: 12px; padding-right: 12px; background: #fffdf6; }
-  #palette .tile { font-size: 12px; }
+  main { padding-left: 22px; padding-right: 12px; background: linear-gradient(90deg, transparent 10px, #efb4b4 10px, #efb4b4 11px, transparent 11px) #fffdf8; }
+  h1 { font-size: 34px; }
+  #palette { margin: 0 -12px 0 -22px; padding-left: 12px; padding-right: 12px; background: #fffdf8; }
 }
