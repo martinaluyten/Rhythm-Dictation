@@ -337,20 +337,32 @@ function makeEditable(b, { box, xs }) {
   // A finger that starts on a note column slides the note; elsewhere it scrolls the page
   box.addEventListener("touchstart", (e) => {
     const spot = locate(e.touches[0]);
-    if (spot && spot.py > 46 && Math.abs(spot.px - xs[spot.i]) <= 22) e.preventDefault();
+    if (spot && Math.abs(spot.px - xs[spot.i]) <= 28) e.preventDefault();
   }, { passive: false });
 
   box.onpointerdown = (e) => {
     const spot = locate(e);
     if (!spot) return;
     box.setPointerCapture(e.pointerId);
-    press = { i: spot.i, step: spot.step, slid: false };
-    preview(spot);
+    press = { i: spot.i, step: spot.step, slid: false, x: e.clientX, y: e.clientY, left: box.scrollLeft };
+    if (spot.py >= 58) preview(spot);
   };
   box.onpointermove = (e) => {
+    // A sideways swipe scrolls a wide measure
+    if (press && !press.slid && e.pointerType === "touch") {
+      const dx = e.clientX - press.x;
+      const sideways = Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - press.y) * 1.5;
+      if (press.swiping || (sideways && box.scrollWidth > box.clientWidth)) {
+        press.swiping = true;
+        hidePreview();
+        box.scrollLeft = press.left - dx;
+        return;
+      }
+    }
     const spot = locate(e, press?.i);
     if (!spot || (!press && e.pointerType === "touch")) return;
-    if (press && spot.step !== press.step) press.slid = true;
+    if (press && (spot.step !== press.step || Math.abs(e.clientY - press.y) > 8)) press.slid = true;
+    if (spot.py < 58) return hidePreview();
     preview(spot);
   };
   box.onpointerleave = () => !press && hidePreview();
@@ -361,13 +373,18 @@ function makeEditable(b, { box, xs }) {
   box.onpointerup = (e) => {
     if (!press) return;
     const spot = locate(e, press.i);
+    // Releasing above the staff places nothing
+    if (press.swiping || spot.py < 58) {
+      press = null;
+      return hidePreview();
+    }
     const note = answer[b][spot.i];
     const remove = !press.slid && note.step === spot.step && note.acc === tool;
     press = null;
     note.step = remove ? null : spot.step;
     note.acc = remove ? null : tool;
     checked = false;
-    if (!remove) playNote(midi(note.step, resolve(shown(b))[spot.i]), volume());
+    if (!remove && $("sound").checked) playNote(midi(note.step, resolve(shown(b))[spot.i]), volume());
     draw();
   };
 }
@@ -520,9 +537,21 @@ for (let b = 0; b < BARS; b++) {
     draw();
   };
 }
-addEventListener("click", (e) => {
+// Any tap outside the menu closes it (iPhone sends no "click" for taps on the background)
+document.addEventListener("pointerdown", (e) => {
   if (!$("menu").contains(e.target)) $("menu").open = false;
 });
+$("close").onclick = () => ($("menu").open = false);
+
+// The note sound choice is remembered
+try {
+  $("sound").checked = localStorage.getItem("noteSound") !== "off";
+} catch {}
+$("sound").onchange = () => {
+  try {
+    localStorage.setItem("noteSound", $("sound").checked ? "on" : "off");
+  } catch {}
+};
 $("check").onclick = () => {
   checked = true;
   draw();

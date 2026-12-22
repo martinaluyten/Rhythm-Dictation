@@ -103,3 +103,5 @@ nav a.active { color: #1d2433; border-bottom: 4px solid #c4752b; }
 
 /* ===== SLIDING NOTES ===== */
 .score.editable { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.drop button { padding: 12px; font-weight: 700; }
