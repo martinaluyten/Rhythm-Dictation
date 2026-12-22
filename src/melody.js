@@ -432,6 +432,7 @@ const myBars = () =>
 function play(bars, chosen = [0, 1, 2, 3]) {
   const { ticks, beats, pulse, accents } = meter();
   playBars({
+    leadIn: chosen[0] === 0,
     accents,
     ticks,
     beats,

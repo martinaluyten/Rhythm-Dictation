@@ -114,14 +114,14 @@ export function playScale(midis, volume) {
   midis.forEach((midi, i) => tone(midi, start + i * 0.42, 0.45));
 }
 
-export function playBars({ accents = [0], ticks, beats = [], pulse = 12, bars, chosen, tempo, volume, click, measure }) {
+export function playBars({ leadIn = true, accents = [0], ticks, beats = [], pulse = 12, bars, chosen, tempo, volume, click, measure }) {
   open(volume);
   const seconds = 60 / tempo / pulse;
-  const countIn = audio.currentTime + 0.1;
-  const begin = countIn + ticks * seconds;
+  const start = audio.currentTime + 0.1;
+  const begin = start + (leadIn ? ticks * seconds : 0);
 
-  for (let i = 0; i <= chosen.length; i++) {
-    if (i === 0 || click) beats.forEach((t) => tick(countIn + (i * ticks + t) * seconds, accents.includes(t)));
+  for (let i = leadIn ? 0 : 1; i <= chosen.length; i++) {
+    if (i === 0 || click) beats.forEach((t) => tick(begin + ((i - 1) * ticks + t) * seconds, accents.includes(t)));
   }
   chosen.forEach((b, i) => {
     bars[b].forEach((n) => tone(n.midi, begin + (i * ticks + n.start) * seconds, n.d * seconds, n.accent));
