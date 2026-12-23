@@ -13,7 +13,10 @@ function showPage() {
   dispatchEvent(new Event("pageshown"));
 }
 
-document.querySelectorAll("[data-language]").forEach((b) => (b.onclick = () => applyLanguage(b.dataset.language)));
+document.querySelectorAll("[data-language]").forEach((b) => (b.onclick = () => {
+  stop();
+  applyLanguage(b.dataset.language);
+}));
 
 addEventListener("hashchange", showPage);
 applyLanguage();

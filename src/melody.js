@@ -1,4 +1,4 @@
-import { playBars, playChord, playNote, playScale, stop } from "./player.js";
+import { playBars, playChord, playNote, playScale, stop, toggle, showPlaying } from "./player.js";
 import { t, say, noteLetter, keyLabel } from "./i18n.js";
 import { METERS, fillMeterMenu, segmentStarts } from "./meters.js";
 import { compose } from "./composer.js";
@@ -422,8 +422,10 @@ function draw() {
     </div>`;
     $("staff").append(slot);
     const [hear, mine, reveal] = slot.querySelectorAll("button");
-    hear.onclick = () => play(target, $("previous").checked && b > 0 ? [b - 1, b] : [b]);
-    mine.onclick = () => play(myBars(), [b]);
+    hear.dataset.play = "m-hear-" + b;
+    mine.dataset.play = "m-mine-" + b;
+    hear.onclick = () => toggle(hear, hear.dataset.play, () => play(target, $("previous").checked && b > 0 ? [b - 1, b] : [b]));
+    mine.onclick = () => toggle(mine, mine.dataset.play, () => play(myBars(), [b]));
     reveal.onclick = () => {
       stop();
       revealed[b] = !revealed[b];
@@ -459,6 +461,7 @@ function draw() {
   }
   $("staff").querySelectorAll(".mine").forEach((box, b) => (box.scrollLeft = scrolled[b] ?? 0));
   $("staff").style.minHeight = "";
+  showPlaying();
 }
 
 // ===== PLAYBACK =====
@@ -472,7 +475,7 @@ const myBars = () =>
 
 function play(bars, chosen = [0, 1, 2, 3]) {
   const { ticks, beats, pulse, accents } = meter();
-  playBars({
+  return playBars({
     leadIn: chosen[0] === 0,
     accents,
     ticks,
@@ -518,21 +521,22 @@ function selectTool(value) {
   $("tools").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.acc === value));
 }
 
-$("levels").onclick = (e) => {
-  if (!e.target.dataset.level) return;
-  level = Number(e.target.dataset.level);
-  $("levels").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === e.target));
+$("level").onchange = () => {
+  level = Number($("level").value);
   showAccidentalTools();
   newExercise();
 };
+$("level").value = level;
 $("reveal").onclick = () => {
   keyShown = !keyShown;
   showKeyName();
 };
-$("scale").onclick = () => {
-  const up = Array.from({ length: 8 }, (_, i) => midi(28 + current.tonic + i));
-  playScale([...up, ...up.slice(0, -1).reverse()], volume());
-};
+
+$("scale").onclick = () =>
+  toggle($("scale"), "m-scale", () => {
+    const up = Array.from({ length: 8 }, (_, i) => midi(28 + current.tonic + i));
+    return playScale([...up, ...up.slice(0, -1).reverse()], volume());
+  });
 $("key").onchange = newExercise;
 $("accidentals").onchange = () => {
   showAccidentalTools();
@@ -544,13 +548,13 @@ $("tools").onclick = (e) => {
 $("meter").onchange = newExercise;
 $("new").onclick = newExercise;
 $("tempo").oninput = () => ($("bpm").textContent = $("tempo").value);
-$("tonic").onclick = () => {
-  const root = 28 + current.tonic;
-  playChord([root, root + 2, root + 4].map(midi), volume());
-};
-$("play").onclick = () => play(target);
-$("mine").onclick = () => play(myBars());
-$("stop").onclick = stop;
+$("tonic").onclick = () =>
+  toggle($("tonic"), "m-tonic", () => {
+    const root = 28 + current.tonic;
+    return playChord([root, root + 2, root + 4].map(midi), volume());
+  });
+$("play").onclick = () => toggle($("play"), "m-all", () => play(target));
+$("mine").onclick = () => toggle($("mine"), "m-my", () => play(myBars()));
 $("first").onchange = () => {
   showFirst = Array(BARS).fill($("first").checked);
   checked = false;

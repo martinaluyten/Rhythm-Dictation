@@ -1,4 +1,4 @@
-import { playBars, stop } from "./player.js";
+import { playBars, stop, toggle, showPlaying } from "./player.js";
 import { t, say, figureName } from "./i18n.js";
 import { METERS, fillMeterMenu, segmentStarts } from "./meters.js";
 
@@ -218,8 +218,10 @@ function drawStaff() {
       <button>${t(revealed[b] ? "hide" : "show", { n: b + 1 })}</button>
     </div>`;
     const [hear, mine, reveal] = slot.querySelectorAll("button");
-    hear.onclick = () => play(target, $("previous").checked && b > 0 ? [b - 1, b] : [b]);
-    mine.onclick = () => play(answer, [b]);
+    hear.dataset.play = "r-hear-" + b;
+    mine.dataset.play = "r-mine-" + b;
+    hear.onclick = () => toggle(hear, hear.dataset.play, () => play(target, $("previous").checked && b > 0 ? [b - 1, b] : [b]));
+    mine.onclick = () => toggle(mine, mine.dataset.play, () => play(answer, [b]));
     reveal.onclick = () => {
       stop();
       revealed[b] = !revealed[b];
@@ -250,6 +252,7 @@ function drawStaff() {
     target[b].forEach((item) => addFigure(key, item));
   });
   $("staff").style.minHeight = "";
+  showPlaying();
 }
 
 function drawPalette() {
@@ -418,7 +421,7 @@ function check() {
 // ===== PLAYBACK =====
 function play(bars, chosen = [0, 1, 2, 3]) {
   const { ticks, beats, pulse, accents } = meter();
-  playBars({
+  return playBars({
     accents,
     ticks,
     beats,
@@ -433,12 +436,11 @@ function play(bars, chosen = [0, 1, 2, 3]) {
 }
 
 // ===== BUTTONS =====
-$("levels").onclick = (e) => {
-  if (!e.target.dataset.level) return;
-  level = Number(e.target.dataset.level);
-  document.querySelectorAll("#levels button").forEach((b) => b.classList.toggle("active", b === e.target));
+$("level").onchange = () => {
+  level = Number($("level").value);
   newExercise();
 };
+$("level").value = level;
 $("meter").onchange = newExercise;
 
 // The pulsation choice is remembered
@@ -465,9 +467,8 @@ addEventListener("language", () => {
 fillMeterMenu($("meter"));
 $("new").onclick = newExercise;
 $("tempo").oninput = () => ($("bpm").textContent = $("tempo").value);
-$("play").onclick = () => play(target);
-$("mine").onclick = () => play(answer);
-$("stop").onclick = stop;
+$("play").onclick = () => toggle($("play"), "r-all", () => play(target));
+$("mine").onclick = () => toggle($("mine"), "r-my", () => play(answer));
 $("check").onclick = () => { drawStaff(); check(); };
 $("solution").onclick = () => {
   revealed = Array(BARS).fill(true);

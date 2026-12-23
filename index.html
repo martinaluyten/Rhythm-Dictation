@@ -22,14 +22,15 @@
   <section id="rhythm">
   <h1 data-i18n="navRhythm"></h1>
 
-  <div class="bar" id="levels">
-    <button data-level="1" class="active" data-i18n="beginner"></button>
-    <button data-level="2" data-i18n="intermediate"></button>
-    <button data-level="3" data-i18n="advanced"></button>
-    <button data-level="4" data-i18n="expert"></button>
-  </div>
-
   <div class="bar">
+    <label><span data-i18n="level"></span>
+      <select id="level">
+        <option value="1" data-i18n="beginner"></option>
+        <option value="2" data-i18n="intermediate"></option>
+        <option value="3" data-i18n="advanced"></option>
+        <option value="4" data-i18n="expert"></option>
+      </select>
+    </label>
     <label><span data-i18n="meter"></span>
       <select id="meter"></select>
     </label>
@@ -42,7 +43,6 @@
     <button id="new" data-i18n="newExercise"></button>
     <button id="play" class="hero"><i aria-hidden="true">▶</i><span data-i18n="listenAll"></span></button>
     <button id="mine" data-i18n="playMine"></button>
-    <button id="stop" data-i18n="stop"></button>
     <label class="switch"><input id="previous" type="checkbox"><span></span><b data-i18n="previous"></b></label>
     <label class="switch"><input id="pulses" type="checkbox" checked><span></span><b data-i18n="pulses"></b></label>
   </div>
@@ -65,14 +65,15 @@
   <section id="melodic" hidden>
   <h1 data-i18n="navMelody"></h1>
 
-  <div class="bar" id="m-levels">
-    <button data-level="1" class="active" data-i18n="beginner"></button>
-    <button data-level="2" data-i18n="intermediate"></button>
-    <button data-level="3" data-i18n="advanced"></button>
-    <button data-level="4" data-i18n="expert"></button>
-  </div>
-
   <div class="bar">
+    <label><span data-i18n="level"></span>
+      <select id="m-level">
+        <option value="1" data-i18n="beginner"></option>
+        <option value="2" data-i18n="intermediate"></option>
+        <option value="3" data-i18n="advanced"></option>
+        <option value="4" data-i18n="expert"></option>
+      </select>
+    </label>
     <label><span data-i18n="key"></span> <select id="m-key"></select></label>
     <span class="keyname">
       <span><span data-i18n="keyName"></span> <strong id="m-name"></strong></span>
@@ -92,7 +93,6 @@
     <button id="m-scale" data-i18n="scale"></button>
     <button id="m-play" class="hero"><i aria-hidden="true">▶</i><span data-i18n="listenAll"></span></button>
     <button id="m-mine" data-i18n="playMine"></button>
-    <button id="m-stop" data-i18n="stop"></button>
     <details id="m-menu" class="menu">
       <summary id="m-summary">First notes ▾</summary>
       <div class="drop">

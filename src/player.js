@@ -1,4 +1,6 @@
 // ===== AUDIO =====
+import { t } from "./i18n.js";
+
 let audio = null;
 let master = null;
 let frame = 0;
@@ -71,7 +73,36 @@ function tick(at, strong) {
   osc.stop(at + 0.1);
 }
 
+// The button that is playing shows "Stop" until the sound ends
+let playing = null;
+let timer = 0;
+
+export function showPlaying() {
+  if (!playing) return;
+  document.querySelectorAll(`[data-play="${playing}"]`).forEach((button) => {
+    if (button.dataset.idle !== undefined) return;
+    button.dataset.idle = button.innerHTML;
+    button.style.minWidth = button.offsetWidth + "px";
+    button.textContent = t("stop");
+  });
+}
+
+export function toggle(button, id, start) {
+  if (playing === id) return stop();
+  const seconds = start();
+  button.dataset.play = playing = id;
+  showPlaying();
+  timer = setTimeout(stop, seconds * 1000 + 100);
+}
+
 export function stop() {
+  clearTimeout(timer);
+  playing = null;
+  document.querySelectorAll("[data-idle]").forEach((button) => {
+    button.innerHTML = button.dataset.idle;
+    button.style.minWidth = "";
+    delete button.dataset.idle;
+  });
   cancelAnimationFrame(frame);
   document.querySelector(".playhead")?.remove();
   if (master) {
@@ -101,6 +132,7 @@ export function playChord(midis, volume) {
   const start = audio.currentTime + 0.05;
   midis.forEach((midi, i) => tone(midi, start + i * 0.45, 0.45));
   midis.forEach((midi) => tone(midi, start + midis.length * 0.45, 1.6));
+  return midis.length * 0.45 + 1.6;
 }
 
 export function playNote(midi, volume) {
@@ -112,6 +144,7 @@ export function playScale(midis, volume) {
   open(volume);
   const start = audio.currentTime + 0.05;
   midis.forEach((midi, i) => tone(midi, start + i * 0.42, 0.45));
+  return midis.length * 0.42 + 0.1;
 }
 
 export function playBars({ leadIn = true, accents = [0], ticks, beats = [], pulse = 12, bars, chosen, tempo, volume, click, measure }) {
@@ -142,4 +175,5 @@ export function playBars({ leadIn = true, accents = [0], ticks, beats = [], puls
     frame = requestAnimationFrame(follow);
   };
   follow();
+  return begin + chosen.length * ticks * seconds - audio.currentTime;
 }
