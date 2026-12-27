@@ -1,14 +1,14 @@
 // ===== TEXTS =====
 const TEXTS = {
   fr: {
-    settings: "⚙ Réglages", newShort: "↻ Nouveau", listen: "Écouter", tonicShort: "♪ Accord", scaleShort: "♪ Gamme", mineShort: "▶ Ma réponse", instrument: "Son", flute: "Flûte", piano: "Piano", languageName: "Langue",
+    settings: "Réglages", newShort: "↻ Nouveau", listen: "Écouter", tonicShort: "♪ Accord", scaleShort: "♪ Gamme", mineShort: "▶ Ma réponse", instrument: "Son", flute: "Flûte", piano: "Piano", languageName: "Langue",
     keyHint: "Une gamme cochée, ou plusieurs à tirer au hasard", anyKey: "Au hasard (selon le niveau)",
     hideSolution: "Cacher la solution",
     randomKeys: "Gammes au hasard ▾", byLevel: "Selon le niveau", nextExercise: "Pour le prochain exercice",
     level: "Niveau",
     title: "Dictée musicale", navRhythm: "Dictée rythmique", navMelody: "Dictée mélodique",
     beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé", listenAll: "Écouter les 4 mesures", legendRight: "✓ vert = juste", legendWrong: "✗ rouge = erreur", pulses: "Afficher les pulsations", expert: "Expert",
-    meter: "Chiffrage", tempo: "Tempo", volume: "Volume du métronome", metronome: "Métronome",
+    meter: "Chiffrage", tempo: "Tempo", volume: "Volume du métronome",
     newExercise: "Nouvel exercice", playAll: "▶ Écouter les 4", playMine: "▶ Écouter ma réponse", stop: "■ Arrêter",
     previous: "Écouter d’abord la mesure précédente",
     check: "Vérifier", solution: "Voir la solution", clear: "Effacer",
@@ -33,14 +33,14 @@ const TEXTS = {
     quarterRest: "soupir", eighthRest: "demi-soupir",
   },
   en: {
-    settings: "⚙ Settings", newShort: "↻ New", listen: "Play", tonicShort: "♪ Chord", scaleShort: "♪ Scale", mineShort: "▶ My answer", instrument: "Sound", flute: "Flute", piano: "Piano", languageName: "Language",
+    settings: "Settings", newShort: "↻ New", listen: "Play", tonicShort: "♪ Chord", scaleShort: "♪ Scale", mineShort: "▶ My answer", instrument: "Sound", flute: "Flute", piano: "Piano", languageName: "Language",
     keyHint: "Tick one key, or several to draw from", anyKey: "Random (by level)",
     hideSolution: "Hide solution",
     randomKeys: "Random keys ▾", byLevel: "Follow the level", nextExercise: "For the next exercise",
     level: "Level",
     title: "Music Dictation", navRhythm: "Rhythm Dictation", navMelody: "Melodic Dictation",
     beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", listenAll: "Play all 4 measures", legendRight: "✓ green = right", legendWrong: "✗ red = wrong", pulses: "Show the beats", expert: "Expert",
-    meter: "Time signature", tempo: "Tempo", volume: "Metronome volume", metronome: "Metronome",
+    meter: "Time signature", tempo: "Tempo", volume: "Metronome volume",
     newExercise: "New exercise", playAll: "▶ Play all 4", playMine: "▶ Play my answer", stop: "■ Stop",
     previous: "Play previous measure first",
     check: "Check", solution: "Show solution", clear: "Clear",

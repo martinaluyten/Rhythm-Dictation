@@ -2,6 +2,7 @@
 import { stop } from "./player.js";
 import { t, applyLanguage } from "./i18n.js";
 import { sound } from "./piano.js";
+import { SETTINGS } from "./icons.js";
 
 const phone = matchMedia("(max-width: 640px)");
 let undo = [];
@@ -34,7 +35,7 @@ function build(id, p) {
   const get = (name) => document.getElementById(p + name);
   const top = make('<div class="mk"></div>');
   const listen = make('<div class="mk listen"></div>');
-  const open = make('<button data-i18n="settings"></button>');
+  const open = make(`<button>${SETTINGS} <span data-i18n="settings">${t("settings")}</span></button>`);
   const sheet = make(`<div class="sheet" hidden><div class="panel">
     <div class="panel-head"><b data-i18n="settings"></b><button data-i18n="close"></button></div></div></div>`);
   const panel = sheet.firstElementChild;
@@ -42,7 +43,6 @@ function build(id, p) {
   // Undone last, once everything inside has moved back
   undo.push(() => [top, listen, sheet].forEach((element) => element.remove()));
   sheet.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  open.textContent = t("settings");
 
   move(get("back"), top);
   top.append(open);
@@ -63,7 +63,7 @@ function build(id, p) {
   const label = (element) => element?.closest("label");
   [
     label(get("level")), section.querySelector(".keyname"), label(get("meter")), label(section.querySelector(".instrument")),
-    label(get("tempo")), label(get("click")), label(get("volume")), get("menu"), label(get("previous")),
+    label(get("tempo")), label(get("volume")), get("menu"), label(get("previous")),
     label(get("pulses")), label(get("sound")), label(get("accidentals")),
   ].forEach((element) => element && move(element, panel));
 

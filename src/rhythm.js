@@ -280,10 +280,12 @@ function drawPalette() {
     figures.sort((a, b) => length(b) - length(a) || a.notes.length - b.notes.length);
     figures.forEach((figure) => {
       const tile = document.createElement("div");
-      const width = figure.name === "Pause" ? 48 : Math.max(48, length(figure) * 4, figure.notes.length * 13);
+      const shortest = Math.min(...figure.notes.map(Math.abs));
+      const spaced = Math.max(48, 12 + (20 * length(figure)) / shortest);
+      const width = figure.name === "Pause" ? 48 : matchMedia("(max-width: 640px)").matches ? spaced : Math.max(spaced, length(figure) * 4);
       tile.className = "tile " + title;
       tile.style.width = Math.max(width + 14, 76) + "px";
-      tile.innerHTML = drawFigure(figure, matchMedia("(max-width: 640px)").matches ? Math.min(width, 64) : width) + figureName(figure.name);
+      tile.innerHTML = drawFigure(figure, width) + figureName(figure.name);
       tile.onpointerdown = (e) => drag(e, figure);
       group.append(tile);
     });
@@ -440,7 +442,6 @@ function play(bars, chosen = [0, 1, 2, 3]) {
     bars: bars.map((bar) => events(bar).filter((e) => !e.rest).map((e) => ({ ...e, midi: 67 }))),
     tempo: Number($("tempo").value),
     volume: Number($("volume").value) / 100,
-    click: $("click").checked,
     measure: (b) => document.querySelectorAll(".measure")[b],
   });
 }

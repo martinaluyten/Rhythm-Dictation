@@ -97,8 +97,7 @@ nav a.active { color: #1f2f6b; border-bottom: 4px solid #c4752b; }
   #palette { position: sticky; bottom: 0; z-index: 8; display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: #f6f3ec; border-top: 2px solid #1f2f6b; }
   #palette h2 { display: none; }
   #palette .group { flex-wrap: nowrap; gap: 6px; margin: 0; }
-  #palette .tile { flex: none; width: 76px !important; font-size: 10px; }
-  #palette .tile svg { height: 44px; }
+  #palette .tile { flex: none; font-size: 10px; }
 }
 
 /* ===== SLIDING NOTES ===== */

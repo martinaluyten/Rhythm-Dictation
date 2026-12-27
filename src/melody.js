@@ -500,7 +500,6 @@ function play(bars, chosen = [0, 1, 2, 3]) {
     bars: bars.map((bar) => bar.filter((n) => !n.rest && n.step !== null).map((n) => ({ ...n, midi: midi(n.step, n.alt), accent: n.start === 0 ? 1.15 : meter().beats.includes(n.start) ? 1 : 0.85 }))),
     tempo: Number($("tempo").value),
     volume: volume(),
-    click: $("click").checked,
     measure: (b) => $("staff").querySelectorAll(".mine")[b],
   });
 }
