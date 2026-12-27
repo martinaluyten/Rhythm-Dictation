@@ -186,3 +186,4 @@ button:disabled { opacity: .35; }
   #m-tools button { flex: 1; min-height: 44px; }
   #m-tools button[data-acc=""] { flex: 2; white-space: nowrap; }
 }
+.tile { min-width: min-content; padding-left: 6px; padding-right: 6px; }
