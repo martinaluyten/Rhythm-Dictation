@@ -115,18 +115,19 @@
 
   <div class="bar" id="m-accidental-bar" hidden>
     <label class="switch"><input id="m-accidentals" type="checkbox"><span></span><b data-i18n="accidentals"></b></label>
-    <span id="m-tools" class="bar tools">
+  </div>
+
+  <p class="legend"><span data-i18n="legendRight"></span><span data-i18n="legendWrong"></span></p>
+
+  <div id="m-staff"></div>
+
+    <span id="m-tools" class="bar tools" hidden>
       <span data-i18n="writeWith"></span>
       <button data-acc="" data-i18n="noAccidental" class="active"></button>
       <button data-acc="1">♯</button>
       <button data-acc="-1">♭</button>
       <button data-acc="0">♮</button>
     </span>
-  </div>
-
-  <p class="legend"><span data-i18n="legendRight"></span><span data-i18n="legendWrong"></span></p>
-
-  <div id="m-staff"></div>
 
   <div class="bar">
     <button id="m-solution" class="primary" data-i18n="solution"></button>

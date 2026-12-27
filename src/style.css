@@ -160,7 +160,7 @@ button:disabled { opacity: .35; }
 .phone .bar:not(:has(*)) { display: none; }
 .phone .mk { display: flex; gap: 8px; margin-bottom: 10px; }
 .phone .mk button { padding: 10px 12px; white-space: nowrap; justify-content: center; }
-.phone .mk button:nth-child(2), .phone .listen .hero { flex: 1; }
+.phone .mk:not(.listen) button:last-child, .phone .listen .hero { flex: 1; }
 .phone .listen .hero:only-child { flex: 1; }
 .phone .solo { flex-wrap: nowrap; justify-content: flex-end; gap: 5px; }
 .phone .solo::before { margin-right: auto; }
@@ -175,3 +175,14 @@ button:disabled { opacity: .35; }
 .panel > label:not(.switch) > input[type="checkbox"] { order: 2; width: 20px; height: 20px; }
 .panel .drop { position: static; width: 100%; max-height: none; box-sizing: border-box; }
 .panel .keyname .menu { flex: 1; }
+
+#m-tools { position: sticky; bottom: 0; z-index: 8; justify-content: center; gap: 8px; margin: 0 0 12px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: #fffdf8; border-top: 2px solid #1f2f6b; }
+#m-tools[hidden] { display: none; }
+#m-tools button { min-width: 48px; font-size: 18px; }
+#m-tools button[data-acc=""] { font-size: 14px; }
+@media (max-width: 640px) {
+  #m-tools { flex-wrap: nowrap; gap: 6px; }
+  #m-tools > span { display: none; }
+  #m-tools button { flex: 1; min-height: 44px; }
+  #m-tools button[data-acc=""] { flex: 2; white-space: nowrap; }
+}

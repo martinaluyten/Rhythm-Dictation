@@ -45,9 +45,9 @@ function build(id, p) {
   sheet.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
 
   move(get("back"), top);
-  top.append(open);
   move(get("new"), top);
   rename(() => get("new"), "newShort");
+  top.append(open);
 
   move(get("play"), listen);
   rename(() => get("play").querySelector("span"), "listen");
