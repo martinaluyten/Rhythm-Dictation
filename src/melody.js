@@ -479,6 +479,8 @@ function draw() {
   }
   $("staff").querySelectorAll(".mine").forEach((box, b) => (box.scrollLeft = scrolled[b] ?? 0));
   $("staff").style.minHeight = "";
+  $("solution").dataset.i18n = revealed.every(Boolean) ? "hideSolution" : "solution";
+  $("solution").textContent = t($("solution").dataset.i18n);
   showPlaying();
 }
 
@@ -637,16 +639,12 @@ $("sound").onchange = () => {
     localStorage.setItem("noteSound", $("sound").checked ? "on" : "off");
   } catch {}
 };
-$("check").onclick = () => {
-  checked = true;
-  draw();
-  const score = target.filter((_, b) => isBarRight(b)).length;
-  say($("message"), score === BARS ? "allRight" : "scoreMelody", { score });
-};
 $("solution").onclick = () => {
-  revealed = Array(BARS).fill(true);
+  const show = !revealed.every(Boolean);
+  revealed = Array(BARS).fill(show);
+  checked = false;
   draw();
-  say($("message"), "mistakesMelody");
+  say($("message"), show ? "mistakesMelody" : "startMelody");
 };
 $("clear").onclick = () => {
   clearAnswer();

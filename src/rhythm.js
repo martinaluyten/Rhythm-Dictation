@@ -259,6 +259,8 @@ function drawStaff() {
     target[b].forEach((item) => addFigure(key, item));
   });
   $("staff").style.minHeight = "";
+  $("solution").dataset.i18n = revealed.every(Boolean) ? "hideSolution" : "solution";
+  $("solution").textContent = t($("solution").dataset.i18n);
   showPlaying();
 }
 
@@ -488,11 +490,11 @@ $("back").onclick = () => {
 $("tempo").oninput = () => ($("bpm").textContent = $("tempo").value);
 $("play").onclick = () => toggle($("play"), "r-all", () => play(target));
 $("mine").onclick = () => toggle($("mine"), "r-my", () => play(answer));
-$("check").onclick = () => { drawStaff(); check(); };
 $("solution").onclick = () => {
-  revealed = Array(BARS).fill(true);
+  const show = !revealed.every(Boolean);
+  revealed = Array(BARS).fill(show);
   drawStaff();
-  say($("message"), "mistakesRhythm");
+  say($("message"), show ? "mistakesRhythm" : "startRhythm");
 };
 $("clear").onclick = () => {
   answer = Array.from({ length: BARS }, () => []);

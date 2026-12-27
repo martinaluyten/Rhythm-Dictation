@@ -1,6 +1,7 @@
 // ===== AUDIO =====
 import { t } from "./i18n.js";
 
+const NOTE_VOLUME = 0.8;
 let audio = null;
 let master = null;
 let frame = 0;
@@ -61,12 +62,13 @@ function breathBuffer() {
   return noiseData;
 }
 
-function tick(at, strong) {
+function tick(at, strong, volume) {
+  const level = volume / NOTE_VOLUME;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
   osc.frequency.value = strong ? 440 : 350;
   gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(strong ? 0.09 : 0.05, at + 0.01);
+  gain.gain.linearRampToValueAtTime((strong ? 0.09 : 0.05) * level, at + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
   osc.connect(gain).connect(master);
   osc.start(at);
@@ -125,7 +127,7 @@ function open(volume) {
   stop();
   context();
   master = audio.createGain();
-  master.gain.value = volume;
+  master.gain.value = NOTE_VOLUME;
   master.connect(audio.destination);
 }
 
@@ -140,7 +142,7 @@ export function playChord(midis, volume) {
 export function playNote(midi, volume) {
   context();
   const out = audio.createGain();
-  out.gain.value = volume;
+  out.gain.value = NOTE_VOLUME;
   out.connect(audio.destination);
   tone(midi, audio.currentTime + 0.02, 0.5, 1, out);
   setTimeout(() => out.disconnect(), 1000);
@@ -160,7 +162,7 @@ export function playBars({ leadIn = true, accents = [0], ticks, beats = [], puls
   const begin = start + (leadIn ? ticks * seconds : 0);
 
   for (let i = leadIn ? 0 : 1; i <= chosen.length; i++) {
-    if (i === 0 || click) beats.forEach((t) => tick(begin + ((i - 1) * ticks + t) * seconds, accents.includes(t)));
+    if (i === 0 || click) beats.forEach((t) => tick(begin + ((i - 1) * ticks + t) * seconds, accents.includes(t), volume));
   }
   chosen.forEach((b, i) => {
     bars[b].forEach((n) => tone(n.midi, begin + (i * ticks + n.start) * seconds, n.d * seconds, n.accent));
