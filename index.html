@@ -20,7 +20,7 @@
   </nav>
 
   <section id="rhythm">
-  <h1 data-i18n="navRhythm"></h1>
+  <div class="head"><h1 data-i18n="navRhythm"></h1><div><button id="back" aria-label="Back">←</button><button id="new" data-i18n="newExercise"></button></div></div>
 
   <div class="bar">
     <label><span data-i18n="level"></span>
@@ -40,7 +40,6 @@
   </div>
 
   <div class="bar">
-    <button id="new" data-i18n="newExercise"></button>
     <button id="play" class="hero"><i aria-hidden="true">▶</i><span data-i18n="listenAll"></span></button>
     <button id="mine" data-i18n="playMine"></button>
     <label class="switch"><input id="previous" type="checkbox"><span></span><b data-i18n="previous"></b></label>
@@ -63,7 +62,7 @@
   </section>
 
   <section id="melodic" hidden>
-  <h1 data-i18n="navMelody"></h1>
+  <div class="head"><h1 data-i18n="navMelody"></h1><div><button id="m-back" aria-label="Back">←</button><button id="m-new" data-i18n="newExercise"></button></div></div>
 
   <div class="bar">
     <label><span data-i18n="level"></span>
@@ -79,6 +78,15 @@
       <span><span data-i18n="keyName"></span> <strong id="m-name"></strong></span>
       <button id="m-reveal"></button>
     </span>
+    <details id="m-keys" class="menu">
+      <summary data-i18n="randomKeys"></summary>
+      <div class="drop keys">
+        <small data-i18n="nextExercise"></small>
+        <div id="m-keylist"></div>
+        <button id="m-bylevel" data-i18n="byLevel"></button>
+        <button id="m-keys-close" data-i18n="close"></button>
+      </div>
+    </details>
     <label><span data-i18n="meter"></span>
       <select id="m-meter"></select>
     </label>
@@ -88,7 +96,6 @@
   </div>
 
   <div class="bar">
-    <button id="m-new" data-i18n="newExercise"></button>
     <button id="m-tonic" data-i18n="tonic"></button>
     <button id="m-scale" data-i18n="scale"></button>
     <button id="m-play" class="hero"><i aria-hidden="true">▶</i><span data-i18n="listenAll"></span></button>

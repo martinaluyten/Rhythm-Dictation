@@ -1,6 +1,7 @@
 // ===== TEXTS =====
 const TEXTS = {
   fr: {
+    randomKeys: "Gammes au hasard ▾", byLevel: "Selon le niveau", nextExercise: "Pour le prochain exercice",
     level: "Niveau",
     title: "Dictée musicale", navRhythm: "Dictée rythmique", navMelody: "Dictée mélodique",
     beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé", listenAll: "Écouter les 4 mesures", legendRight: "✓ vert = juste", legendWrong: "✗ rouge = erreur", pulses: "Afficher les pulsations", expert: "Expert",
@@ -29,6 +30,7 @@ const TEXTS = {
     quarterRest: "soupir", eighthRest: "demi-soupir",
   },
   en: {
+    randomKeys: "Random keys ▾", byLevel: "Follow the level", nextExercise: "For the next exercise",
     level: "Level",
     title: "Music Dictation", navRhythm: "Rhythm Dictation", navMelody: "Melodic Dictation",
     beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", listenAll: "Play all 4 measures", legendRight: "✓ green = right", legendWrong: "✗ red = wrong", pulses: "Show the beats", expert: "Expert",

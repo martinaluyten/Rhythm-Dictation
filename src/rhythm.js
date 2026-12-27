@@ -1,5 +1,6 @@
 import { playBars, stop, toggle, showPlaying } from "./player.js";
 import { t, say, figureName } from "./i18n.js";
+import { history } from "./history.js";
 import { METERS, fillMeterMenu, segmentStarts } from "./meters.js";
 
 
@@ -23,6 +24,7 @@ const FIGURES = [
   fig("simple", 2, "Galop", [6, 3, 3]),
   fig("simple", 2, "Galop inversé", [3, 3, 6]),
   fig("simple", 2, "Sauté", [9, 3]),
+  fig("simple", 2, "Noire pointée", [18], true),
   fig("simple", 2, "Noire pointée croche", [18, 6]),
   fig("simple", 2, "Syncope", [6, 12, 6]),
   fig("simple", 2, "Contretemps", [-6, 6]),
@@ -105,8 +107,13 @@ function makeBar() {
   return bar;
 }
 
+const past = history($("back"));
+let settings;
+
 function newExercise() {
   stop();
+  if (target.length) past.keep({ settings, target, answer, revealed });
+  settings = { level, meter: $("meter").value };
   target = Array.from({ length: BARS }, makeBar);
   if (Math.random() < 0.1) target[Math.floor(Math.random() * BARS)] = [{ figure: fullRest(), start: 0 }];
   answer = Array.from({ length: BARS }, () => []);
@@ -466,6 +473,18 @@ addEventListener("language", () => {
 });
 fillMeterMenu($("meter"));
 $("new").onclick = newExercise;
+$("back").onclick = () => {
+  const old = past.back();
+  if (!old) return;
+  stop();
+  ({ settings, target, answer, revealed } = old);
+  level = settings.level;
+  $("level").value = level;
+  $("meter").value = settings.meter;
+  say($("message"), "startRhythm");
+  drawPalette();
+  drawStaff();
+};
 $("tempo").oninput = () => ($("bpm").textContent = $("tempo").value);
 $("play").onclick = () => toggle($("play"), "r-all", () => play(target));
 $("mine").onclick = () => toggle($("mine"), "r-my", () => play(answer));

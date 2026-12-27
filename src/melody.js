@@ -1,5 +1,6 @@
 import { playBars, playChord, playNote, playScale, stop, toggle, showPlaying } from "./player.js";
 import { t, say, noteLetter, keyLabel } from "./i18n.js";
+import { history } from "./history.js";
 import { METERS, fillMeterMenu, segmentStarts } from "./meters.js";
 import { compose } from "./composer.js";
 
@@ -104,7 +105,7 @@ function makeMelody() {
 }
 
 // ===== OCCASIONAL ACCIDENTALS (chromatic notes leading to the next one) =====
-const useAccidentals = () => level === 4 || (level === 3 && $("accidentals").checked);
+const useAccidentals = () => level >= 3 && $("accidentals").checked;
 
 function addAccidentals(bars) {
   const notes = bars.flat().filter((n) => !n.rest);
@@ -121,10 +122,28 @@ function addAccidentals(bars) {
   return candidates.length > 0;
 }
 
+const past = history($("back"));
+let settings;
+
+// The keys "Random" can pick: the ticked ones, or else those of the level
+let picked = null;
+try {
+  picked = JSON.parse(localStorage.getItem("randomKeys"));
+} catch {}
+const randomKeys = () => {
+  const mine = KEYS.filter((k) => picked?.includes(k.name));
+  return mine.length ? mine : KEYS.filter((k) => k.level <= level && (level < 4 || Math.abs(k.signs) >= 3));
+};
+function listRandomKeys() {
+  const on = randomKeys();
+  $("keylist").innerHTML = KEYS.map((k) => `<label><input type="checkbox" value="${k.name}" ${on.includes(k) ? "checked" : ""}> ${keyLabel(k.name)}</label>`).join("");
+}
+
 function newExercise() {
   stop();
-  // Expert only draws keys with at least three sharps or flats
-  const choices = KEYS.filter((k) => k.level <= level && (level < 4 || Math.abs(k.signs) >= 3));
+  if (target.length) past.keep({ settings, current, target, answer, revealed, showFirst, checked, keyShown });
+  settings = { level, meter: $("meter").value, key: $("key").value, accidentals: $("accidentals").checked };
+  const choices = randomKeys();
   keyShown = false;
   current = $("key").value === "random" ? pick(choices) : KEYS.find((k) => k.name === $("key").value);
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -155,7 +174,7 @@ function shown(b) {
 function wrongNotes(b) {
   const notes = shown(b);
   const alts = resolve(notes);
-  return target[b].map((n, i) => !n.rest && (notes[i].step !== n.step || alts[i] !== n.alt));
+  return target[b].map((n, i) => !n.rest && (notes[i].step === null || midi(notes[i].step, alts[i]) !== midi(n.step, n.alt)));
 }
 const isBarRight = (b) => !wrongNotes(b).includes(true);
 
@@ -318,10 +337,9 @@ function makeScore(b, parent, className, steps, colors, signs) {
   let staff = "";
   for (let s = 30; s <= 38; s += 2) staff += line(0, y(s), width, y(s), 1.2);
   staff += line(width - 1, y(38), width - 1, y(30), 3);
-  const guides = target[b].map((n, i) => (n.rest ? "" : line(xs[i], 46, xs[i], HEIGHT - 26, 1, "#e4ddcf"))).join("");
 
   const draw = () => {
-    box.innerHTML = `<svg viewBox="0 0 ${width} ${HEIGHT}" height="${HEIGHT}" style="width:${width}px">${guides}${staff}${signature.out}${drawRhythmRow(target[b], xs)}${drawNotes(target[b], xs, steps, colors, signs)}<g></g><text x="${width - 6}" y="${HEIGHT - 6}" font-size="12" fill="#6d685c" text-anchor="end"></text></svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${width} ${HEIGHT}" height="${HEIGHT}" style="width:${width}px">${staff}${signature.out}${drawRhythmRow(target[b], xs)}${drawNotes(target[b], xs, steps, colors, signs)}<g></g><text x="${width - 6}" y="${HEIGHT - 6}" font-size="12" fill="#6d685c" text-anchor="end"></text></svg>`;
   };
   draw();
   return { box, xs };
@@ -503,6 +521,8 @@ function listKeys() {
 
 function showKeyName() {
   const random = $("key").value === "random";
+  $("keys").hidden = !random;
+  listRandomKeys();
   $("reveal").hidden = !random;
   $("reveal").textContent = t(keyShown ? "hideKey" : "showKey");
   $("name").textContent = !random || keyShown ? keyLabel(current.name) : "?";
@@ -510,8 +530,6 @@ function showKeyName() {
 
 function showAccidentalTools() {
   $("accidental-bar").hidden = level < 3;
-  // Always on for Expert, so the switch is not needed there
-  $("accidentals").closest("label").hidden = level === 4;
   $("tools").hidden = !useAccidentals();
   if (!useAccidentals()) selectTool("");
 }
@@ -523,6 +541,7 @@ function selectTool(value) {
 
 $("level").onchange = () => {
   level = Number($("level").value);
+  $("accidentals").checked = level === 4;
   showAccidentalTools();
   newExercise();
 };
@@ -547,6 +566,42 @@ $("tools").onclick = (e) => {
 };
 $("meter").onchange = newExercise;
 $("new").onclick = newExercise;
+$("back").onclick = () => {
+  const old = past.back();
+  if (!old) return;
+  stop();
+  ({ settings, current, target, answer, revealed, showFirst, checked, keyShown } = old);
+  level = settings.level;
+  $("level").value = level;
+  $("meter").value = settings.meter;
+  $("key").value = settings.key;
+  $("accidentals").checked = settings.accidentals;
+  showAccidentalTools();
+  showKeyName();
+  say($("message"), "startMelody");
+  draw();
+};
+$("keylist").onchange = () => {
+  picked = [...$("keylist").querySelectorAll("input:checked")].map((box) => box.value);
+  try {
+    localStorage.setItem("randomKeys", JSON.stringify(picked));
+  } catch {}
+};
+$("bylevel").onclick = () => {
+  picked = null;
+  try {
+    localStorage.removeItem("randomKeys");
+  } catch {}
+  listRandomKeys();
+};
+$("keys-close").onclick = () => ($("keys").open = false);
+// Keep the list inside the screen
+$("keys").ontoggle = () => {
+  const list = $("keys").querySelector(".drop");
+  list.style.left = "0px";
+  const over = list.getBoundingClientRect().right - innerWidth + 24;
+  if (over > 0) list.style.left = -over + "px";
+};
 $("tempo").oninput = () => ($("bpm").textContent = $("tempo").value);
 $("tonic").onclick = () =>
   toggle($("tonic"), "m-tonic", () => {
@@ -569,7 +624,7 @@ for (let b = 0; b < BARS; b++) {
 }
 // Any tap outside the menu closes it (iPhone sends no "click" for taps on the background)
 document.addEventListener("pointerdown", (e) => {
-  if (!$("menu").contains(e.target)) $("menu").open = false;
+  for (const id of ["menu", "keys"]) if (!$(id).contains(e.target)) $(id).open = false;
 });
 $("close").onclick = () => ($("menu").open = false);
 

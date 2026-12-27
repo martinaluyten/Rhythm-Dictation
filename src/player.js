@@ -5,13 +5,13 @@ let audio = null;
 let master = null;
 let frame = 0;
 
-function tone(midi, at, duration, accent = 1) {
+function tone(midi, at, duration, accent = 1, out = master) {
   const frequency = 440 * 2 ** ((midi - 69) / 12);
   const attack = Math.min(0.07, duration * 0.25);
   const release = Math.min(0.09, duration * 0.25);
   const end = at + duration * 0.95;
   const gain = audio.createGain();
-  gain.connect(master);
+  gain.connect(out);
   gain.gain.setValueAtTime(0, at);
   gain.gain.linearRampToValueAtTime(0.2 * accent, at + attack);
   gain.gain.setValueAtTime(0.2 * accent, end - release);
@@ -92,7 +92,9 @@ export function toggle(button, id, start) {
   const seconds = start();
   button.dataset.play = playing = id;
   showPlaying();
-  timer = setTimeout(stop, seconds * 1000 + 100);
+  // Follow the sound's own clock: a phone can start the sound late
+  const end = audio.currentTime + seconds + 0.1;
+  timer = setInterval(() => audio.currentTime >= end && stop(), 100);
 }
 
 export function stop() {
@@ -136,8 +138,12 @@ export function playChord(midis, volume) {
 }
 
 export function playNote(midi, volume) {
-  open(volume);
-  tone(midi, audio.currentTime + 0.02, 0.5);
+  context();
+  const out = audio.createGain();
+  out.gain.value = volume;
+  out.connect(audio.destination);
+  tone(midi, audio.currentTime + 0.02, 0.5, 1, out);
+  setTimeout(() => out.disconnect(), 1000);
 }
 
 export function playScale(midis, volume) {
@@ -162,8 +168,16 @@ export function playBars({ leadIn = true, accents = [0], ticks, beats = [], puls
 
   const head = document.createElement("div");
   head.className = "playhead";
+  let followed = -1;
   const follow = () => {
     const position = (audio.currentTime - begin) / seconds;
+    const index = Math.max(0, Math.floor(position / ticks));
+    if (chosen.length > 1 && index !== followed) {
+      followed = index;
+      const next = measure(chosen[index]);
+      const place = next?.getBoundingClientRect();
+      if (place && (place.top < 0 || place.bottom > innerHeight)) next.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     const box = measure(chosen[Math.floor(position / ticks)]);
     if (position >= ticks * chosen.length) return head.remove();
     if (box) {

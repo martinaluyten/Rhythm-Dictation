@@ -146,3 +146,10 @@ nav a.active { border-bottom: 3px solid var(--ink); }
 .placed.ok { background: rgba(47, 122, 58, .2); outline: 2px solid #2f7a3a; }
 
 .keyname { display: inline-flex; align-items: center; gap: 8px; }
+
+.head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.head h1 { margin: 0; }
+.head div { display: flex; gap: 8px; margin-left: auto; }
+button:disabled { opacity: .35; }
+.drop.keys { width: min(300px, 80vw); max-height: 60vh; overflow: auto; }
+#m-keylist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 6px; font-size: 14px; }
