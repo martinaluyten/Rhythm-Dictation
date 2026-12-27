@@ -1,5 +1,6 @@
 // ===== AUDIO =====
 import { t } from "./i18n.js";
+import { piano, sound } from "./piano.js";
 
 const NOTE_VOLUME = 0.8;
 let audio = null;
@@ -7,6 +8,7 @@ let master = null;
 let frame = 0;
 
 function tone(midi, at, duration, accent = 1, out = master) {
+  if (sound.name === "piano") return piano(audio, out, midi, at, duration, accent);
   const frequency = 440 * 2 ** ((midi - 69) / 12);
   const attack = Math.min(0.07, duration * 0.25);
   const release = Math.min(0.09, duration * 0.25);

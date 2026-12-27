@@ -1,5 +1,6 @@
 import { playBars, playChord, playNote, playScale, stop, toggle, showPlaying } from "./player.js";
 import { t, say, noteLetter, keyLabel } from "./i18n.js";
+import { EYE, EYE_OFF } from "./icons.js";
 import { history } from "./history.js";
 import { METERS, fillMeterMenu, segmentStarts } from "./meters.js";
 import { compose } from "./composer.js";
@@ -427,10 +428,10 @@ function draw() {
 
   for (let b = 0; b < BARS; b++) {
     const slot = document.createElement("div");
-    slot.innerHTML = `<div class="solo">
+    slot.innerHTML = `<div class="solo" data-n="${t("measureN", { n: b + 1 })}">
       <button>${t("hear", { n: b + 1 })}</button>
       <button>${t("mine", { n: b + 1 })}</button>
-      <button>${t(revealed[b] ? "hide" : "show", { n: b + 1 })}</button>
+      <button>${revealed[b] ? EYE_OFF : EYE} ${t(revealed[b] ? "hide" : "show")}</button>
     </div>`;
     $("staff").append(slot);
     const [hear, mine, reveal] = slot.querySelectorAll("button");
@@ -518,7 +519,7 @@ function showKeyName() {
   const single = ticked().length === 1;
   $("keys-title").textContent = `${t("key")} : ${single ? keyLabel(ticked()[0].name) : keyShown ? keyLabel(current.name) : "?"} ▾`;
   $("reveal").hidden = single;
-  $("reveal").textContent = keyShown ? "🙈" : "👁";
+  $("reveal").innerHTML = keyShown ? EYE_OFF : EYE;
   $("reveal").title = t(keyShown ? "hideKey" : "showKey");
 }
 
@@ -531,6 +532,7 @@ function choose(keys) {
 
 function showAccidentalTools() {
   $("accidental-bar").hidden = level < 3;
+  $("accidentals").closest("label").hidden = level < 3;
   $("tools").hidden = !useAccidentals();
   if (!useAccidentals()) selectTool("");
 }

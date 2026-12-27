@@ -1,6 +1,7 @@
 // ===== TEXTS =====
 const TEXTS = {
   fr: {
+    settings: "⚙ Réglages", newShort: "↻ Nouveau", listen: "Écouter", tonicShort: "♪ Accord", scaleShort: "♪ Gamme", mineShort: "▶ Ma réponse", instrument: "Son", flute: "Flûte", piano: "Piano", languageName: "Langue",
     keyHint: "Une gamme cochée, ou plusieurs à tirer au hasard", anyKey: "Au hasard (selon le niveau)",
     hideSolution: "Cacher la solution",
     randomKeys: "Gammes au hasard ▾", byLevel: "Selon le niveau", nextExercise: "Pour le prochain exercice",
@@ -17,7 +18,7 @@ const TEXTS = {
     keyName: "Nom de la tonalité :", showKey: "Voir le nom", hideKey: "Cacher le nom",
     accidentals: "Altérations accidentelles", close: "✓ Fermer", noteSound: "Son des notes placées", writeWith: "Écrire la note avec :", noAccidental: "Sans altération",
     melodyHint: "Le rythme est écrit au-dessus de chaque portée. Cliquez sur une ligne ou un interligne sous une figure pour placer la note. Cliquez au même endroit pour l’enlever. Sur téléphone, vous pouvez aussi faire glisser la note depuis le rythme jusqu’à la portée. Les lignes supplémentaires permettent d’écrire du Fa grave jusqu’au Do aigu.",
-    hear: "▶ Mesure {n}", mine: "▶ Ma mesure {n}", show: "Voir solution {n}", hide: "Masquer solution {n}",
+    hear: "▶ Écouter", mine: "▶ Ma version", show: "Solution", hide: "Masquer",
     correct: "✓ Votre réponse est correcte", correctSolution: "Solution",
     startRhythm: "Écoutez les 4 mesures ou une seule à la fois, puis écrivez ce que vous entendez.",
     startMelody: "Écoutez, puis placez les notes.",
@@ -32,6 +33,7 @@ const TEXTS = {
     quarterRest: "soupir", eighthRest: "demi-soupir",
   },
   en: {
+    settings: "⚙ Settings", newShort: "↻ New", listen: "Play", tonicShort: "♪ Chord", scaleShort: "♪ Scale", mineShort: "▶ My answer", instrument: "Sound", flute: "Flute", piano: "Piano", languageName: "Language",
     keyHint: "Tick one key, or several to draw from", anyKey: "Random (by level)",
     hideSolution: "Hide solution",
     randomKeys: "Random keys ▾", byLevel: "Follow the level", nextExercise: "For the next exercise",
@@ -48,7 +50,7 @@ const TEXTS = {
     keyName: "Key name:", showKey: "Show key name", hideKey: "Hide key name",
     accidentals: "Occasional accidentals", close: "✓ Close", noteSound: "Sound of placed notes", writeWith: "Write the note with:", noAccidental: "No accidental",
     melodyHint: "The rhythm is written above each staff. Click a line or a space under a figure to place the note. Click the same place again to remove it. On a phone, you can also drag the note from the rhythm down onto the staff. Ledger lines let you write from low F up to high C.",
-    hear: "▶ Measure {n}", mine: "▶ My measure {n}", show: "Show solution {n}", hide: "Hide solution {n}",
+    hear: "▶ Play", mine: "▶ My version", show: "Solution", hide: "Hide",
     correct: "✓ Your answer is correct", correctSolution: "Correct solution",
     startRhythm: "Play all 4 measures or one at a time, and write what you hear.",
     startMelody: "Listen, then place the notes.",

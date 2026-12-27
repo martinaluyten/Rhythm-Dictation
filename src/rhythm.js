@@ -1,5 +1,6 @@
 import { playBars, stop, toggle, showPlaying } from "./player.js";
 import { t, say, figureName } from "./i18n.js";
+import { EYE, EYE_OFF } from "./icons.js";
 import { history } from "./history.js";
 import { METERS, fillMeterMenu, segmentStarts } from "./meters.js";
 
@@ -219,10 +220,10 @@ function drawStaff() {
   answer.forEach((bar, b) => {
     const slot = document.createElement("div");
     slot.className = "slot";
-    slot.innerHTML = `<div class="solo">
+    slot.innerHTML = `<div class="solo" data-n="${t("measureN", { n: b + 1 })}">
       <button>${t("hear", { n: b + 1 })}</button>
       <button>${t("mine", { n: b + 1 })}</button>
-      <button>${t(revealed[b] ? "hide" : "show", { n: b + 1 })}</button>
+      <button>${revealed[b] ? EYE_OFF : EYE} ${t(revealed[b] ? "hide" : "show")}</button>
     </div>`;
     const [hear, mine, reveal] = slot.querySelectorAll("button");
     hear.dataset.play = "r-hear-" + b;

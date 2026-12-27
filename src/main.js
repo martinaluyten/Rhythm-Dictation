@@ -3,6 +3,7 @@ import { stop } from "./player.js";
 import "./rhythm.js";
 import "./melody.js";
 import { applyLanguage } from "./i18n.js";
+import { layout } from "./layout.js";
 
 // ===== PAGE SWITCHING =====
 function showPage() {
@@ -21,3 +22,4 @@ document.querySelectorAll("[data-language]").forEach((b) => (b.onclick = () => {
 addEventListener("hashchange", showPage);
 applyLanguage();
 showPage();
+layout();
