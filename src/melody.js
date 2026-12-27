@@ -130,22 +130,16 @@ let picked = null;
 try {
   picked = JSON.parse(localStorage.getItem("randomKeys"));
 } catch {}
-const randomKeys = () => {
-  const mine = KEYS.filter((k) => picked?.includes(k.name));
-  return mine.length ? mine : KEYS.filter((k) => k.level <= level && (level < 4 || Math.abs(k.signs) >= 3));
-};
-function listRandomKeys() {
-  const on = randomKeys();
-  $("keylist").innerHTML = KEYS.map((k) => `<label><input type="checkbox" value="${k.name}" ${on.includes(k) ? "checked" : ""}> ${keyLabel(k.name)}</label>`).join("");
-}
+const ticked = () => KEYS.filter((k) => picked?.includes(k.name));
+const randomKeys = () => (ticked().length ? ticked() : KEYS.filter((k) => k.level <= level && (level < 4 || Math.abs(k.signs) >= 3)));
 
 function newExercise() {
   stop();
   if (target.length) past.keep({ settings, current, target, answer, revealed, showFirst, checked, keyShown });
-  settings = { level, meter: $("meter").value, key: $("key").value, accidentals: $("accidentals").checked };
+  settings = { level, meter: $("meter").value, keys: picked, accidentals: $("accidentals").checked };
   const choices = randomKeys();
   keyShown = false;
-  current = $("key").value === "random" ? pick(choices) : KEYS.find((k) => k.name === $("key").value);
+  current = pick(choices);
   for (let attempt = 0; attempt < 30; attempt++) {
     target = makeMelody();
     if (!useAccidentals() || addAccidentals(target)) break;
@@ -512,22 +506,27 @@ function play(bars, chosen = [0, 1, 2, 3]) {
 
 // ===== BUTTONS =====
 function listKeys() {
-  const chosen = $("key").value || "random";
   const group = (label, minor) => {
-    const options = KEYS.filter((k) => k.minor === minor).map((k) => `<option value="${k.name}">${keyLabel(k.name)}</option>`);
-    return `<optgroup label="${t(label)}">${options.join("")}</optgroup>`;
+    const boxes = KEYS.filter((k) => k.minor === minor).map((k) => `<label><input type="checkbox" value="${k.name}" ${picked?.includes(k.name) ? "checked" : ""}> ${keyLabel(k.name)}</label>`);
+    return `<b>${t(label)}</b>${boxes.join("")}`;
   };
-  $("key").innerHTML = `<option value="random">${t("random")}</option>${group("major", false)}${group("minor", true)}`;
-  $("key").value = chosen;
+  $("keylist").innerHTML = group("major", false) + group("minor", true);
 }
 
+// The list shows the key; when it is drawn at random, a small button reveals it
 function showKeyName() {
-  const random = $("key").value === "random";
-  $("keys").hidden = !random;
-  listRandomKeys();
-  $("reveal").hidden = !random;
-  $("reveal").textContent = t(keyShown ? "hideKey" : "showKey");
-  $("name").textContent = !random || keyShown ? keyLabel(current.name) : "?";
+  const single = ticked().length === 1;
+  $("keys-title").textContent = `${t("key")} : ${single ? keyLabel(ticked()[0].name) : keyShown ? keyLabel(current.name) : "?"} ▾`;
+  $("reveal").hidden = single;
+  $("reveal").textContent = keyShown ? "🙈" : "👁";
+  $("reveal").title = t(keyShown ? "hideKey" : "showKey");
+}
+
+function choose(keys) {
+  picked = keys;
+  try {
+    localStorage.setItem("randomKeys", JSON.stringify(picked));
+  } catch {}
 }
 
 function showAccidentalTools() {
@@ -558,7 +557,6 @@ $("scale").onclick = () =>
     const up = Array.from({ length: 8 }, (_, i) => midi(28 + current.tonic + i));
     return playScale([...up, ...up.slice(0, -1).reverse()], volume());
   });
-$("key").onchange = newExercise;
 $("accidentals").onchange = () => {
   showAccidentalTools();
   newExercise();
@@ -576,29 +574,27 @@ $("back").onclick = () => {
   level = settings.level;
   $("level").value = level;
   $("meter").value = settings.meter;
-  $("key").value = settings.key;
+  choose(settings.keys);
+  listKeys();
   $("accidentals").checked = settings.accidentals;
   showAccidentalTools();
   showKeyName();
   say($("message"), "startMelody");
   draw();
 };
-$("keylist").onchange = () => {
-  picked = [...$("keylist").querySelectorAll("input:checked")].map((box) => box.value);
-  try {
-    localStorage.setItem("randomKeys", JSON.stringify(picked));
-  } catch {}
-};
-$("bylevel").onclick = () => {
-  picked = null;
-  try {
-    localStorage.removeItem("randomKeys");
-  } catch {}
-  listRandomKeys();
+$("keylist").onchange = () => choose([...$("keylist").querySelectorAll("input:checked")].map((box) => box.value));
+$("anykey").onclick = () => {
+  choose(null);
+  listKeys();
+  $("keys").open = false;
 };
 $("keys-close").onclick = () => ($("keys").open = false);
 // Keep the list inside the screen
+let opened = "";
 $("keys").ontoggle = () => {
+  const now = JSON.stringify(ticked().map((k) => k.name));
+  if ($("keys").open) opened = now;
+  else if (now !== opened) newExercise();
   const list = $("keys").querySelector(".drop");
   list.style.left = "0px";
   const over = list.getBoundingClientRect().right - innerWidth + 24;

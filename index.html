@@ -72,20 +72,18 @@
         <option value="4" data-i18n="expert"></option>
       </select>
     </label>
-    <label><span data-i18n="key"></span> <select id="m-key"></select></label>
     <span class="keyname">
-      <span><span data-i18n="keyName"></span> <strong id="m-name"></strong></span>
+      <details id="m-keys" class="menu">
+        <summary id="m-keys-title"></summary>
+        <div class="drop keys">
+          <small data-i18n="keyHint"></small>
+          <button id="m-anykey" data-i18n="anyKey"></button>
+          <div id="m-keylist"></div>
+          <button id="m-keys-close" data-i18n="close"></button>
+        </div>
+      </details>
       <button id="m-reveal"></button>
     </span>
-    <details id="m-keys" class="menu">
-      <summary data-i18n="randomKeys"></summary>
-      <div class="drop keys">
-        <small data-i18n="nextExercise"></small>
-        <div id="m-keylist"></div>
-        <button id="m-bylevel" data-i18n="byLevel"></button>
-        <button id="m-keys-close" data-i18n="close"></button>
-      </div>
-    </details>
     <label><span data-i18n="meter"></span>
       <select id="m-meter"></select>
     </label>

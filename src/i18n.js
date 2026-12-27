@@ -1,6 +1,7 @@
 // ===== TEXTS =====
 const TEXTS = {
   fr: {
+    keyHint: "Une gamme cochée, ou plusieurs à tirer au hasard", anyKey: "Au hasard (selon le niveau)",
     hideSolution: "Cacher la solution",
     randomKeys: "Gammes au hasard ▾", byLevel: "Selon le niveau", nextExercise: "Pour le prochain exercice",
     level: "Niveau",
@@ -31,6 +32,7 @@ const TEXTS = {
     quarterRest: "soupir", eighthRest: "demi-soupir",
   },
   en: {
+    keyHint: "Tick one key, or several to draw from", anyKey: "Random (by level)",
     hideSolution: "Hide solution",
     randomKeys: "Random keys ▾", byLevel: "Follow the level", nextExercise: "For the next exercise",
     level: "Level",
